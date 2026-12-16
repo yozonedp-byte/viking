@@ -106,24 +106,7 @@ nav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2}
 <div class="wrap">
   <div class="top">
     <div><div class="brand"><svg viewBox="0 0 40 28" aria-hidden="true"><path d="M20 2v17" stroke="currentColor" stroke-width="2"/><path d="M21 4l11 7-11 6z" fill="#e2622b"/><path d="M2 18c3 0 4 2 4 2h28s1-2 4-2c-1 5-5 8-10 8H12C7 26 3 23 2 18z" fill="currentColor"/></svg>Викинг</div><div class="sub" id="today"></div><h1>Что сегодня важно</h1></div>
-    <div class="rate"><div class="sub">Курс доллара <span id="rsrc"></span></div><b id="usd">…</b><div><button class="ic" id="rateBtn" style="font-size:13px;min-height:28px;width:auto">изменить</button></div>
-      <form class="rateed" id="rateForm"><input id="rateIn" inputmode="decimal" placeholder="41.50" aria-label="Курс гривны за доллар"><button class="hot">OK</button></form>
-    </div>
   </div>
-
-  <section class="cap" aria-label="Быстрая запись">
-    <h2>Скажи всё, что в голове</h2>
-    <p>Нажмите огненную кнопку, говорите, нажмите её ещё раз, и всё разложится само. Между делами говорите «потом», «ещё», «идея», «потратил», и Викинг разложит всё по спискам.</p>
-    <textarea id="dump" placeholder="Например: завтра позвонить бухгалтеру потом купить корм собаке потратил 350 на такси идея сделать сайт для мастерской цель на месяц закрыть кредит"></textarea>
-    <div class="live" id="live"></div>
-    <div class="bar">
-      <button class="mic" id="mic" aria-label="Диктовать"><svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V22h2v-3.1A7 7 0 0 0 19 12z"/></svg></button>
-      <span class="grow" id="micHint">Нажмите и говорите. Нажмите ещё раз, чтобы закончить.</span>
-      <button class="lang" id="lang" aria-label="Язык распознавания">RU</button>
-      <button class="hot" id="parse">Разложить</button>
-    </div>
-    <div class="prev" id="prev"></div>
-  </section>
 
   <main id="view"></main>
 
@@ -171,13 +154,9 @@ if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catc
 function render(){
   const d=new Date();
   $('#today').textContent=d.toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'});
-  const s=settings();
-  $('#usd').textContent=s.usd?('1 $ = '+Number(s.usd).toFixed(2).replace('.',',')+' ₴'):'не указан';
-  $('#rsrc').textContent=s.usdSrc?('· '+s.usdSrc):'';
   for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-current',b.dataset.tab===tab);
   const all=Object.values(items).filter(o=>o.kind&&o.kind!=='settings');
   $('#view').innerHTML=({tasks:vTasks,month:vMonth,ideas:vIdeas,money:vMoney})[tab](all);
-  renderPrev();
 }
 const dueLabel=d=>d===today()?'сегодня':d===plus(1)?'завтра':new Date(d+'T12:00').toLocaleDateString('ru-RU',{weekday:'short',day:'numeric',month:'short'});
 function taskLi(o){
@@ -199,9 +178,9 @@ function vTasks(all){
   const cnt=days.map(dd=>t.filter(o=>o.done&&o.doneAt===dd).length);
   const mx=Math.max(1,...cnt);
   return `<h2>Сегодня</h2>
-  <form class="add" data-form="task"><input name="text" placeholder="Новая задача" aria-label="Новая задача" autocomplete="off">
+  <form class="add" data-form="task"><input name="text" placeholder="Новая задача (можно несколько через запятую)" aria-label="Новая задача" autocomplete="off">
    <select name="due" aria-label="Когда"><option value="${td}">Сегодня</option><option value="${plus(1)}">Завтра</option><option value="">Без срока</option></select><button class="hot">Добавить</button></form>
-  ${ul(now,taskLi,'На сегодня пусто. Надиктуйте задачи сверху или добавьте вручную.')}
+  ${ul(now,taskLi,'На сегодня пусто. Впишите задачу в поле выше. Можно сразу несколько через запятую.')}
   ${later.length?`<h2>Дальше</h2>${ul(later,taskLi,'')}`:''}
   ${nodate.length?`<h2>Когда-нибудь</h2>${ul(nodate,taskLi,'')}`:''}
   ${doneToday.length?`<h2>Сделано сегодня · ${doneToday.length}</h2>${ul(doneToday,taskLi,'')}`:''}
@@ -242,24 +221,15 @@ function vMoney(all){
   const todaySum=e.filter(o=>o.date===today()).reduce((a,o)=>a+(+o.amount||0),0);
   return `<h2>Траты за ${MONTHS[new Date().getMonth()]}</h2>
   <div class="num big">${money(sum)}</div>
-  <div class="sub">${usd?'≈ '+Math.round(sum/usd).toLocaleString('ru-RU')+' $ · ':''}сегодня ${money(todaySum)}</div>
+  <div class="sub">сегодня ${money(todaySum)}</div>
   <form class="add" data-form="expense"><input name="amount" inputmode="decimal" placeholder="Сумма, ₴" aria-label="Сумма в гривнах" style="flex:0 1 130px">
    <select name="cat" aria-label="Категория">${CATS.map(c=>`<option>${c}</option>`).join('')}</select>
    <input name="text" placeholder="На что (необязательно)" aria-label="Описание" autocomplete="off"><button class="hot">Записать</button></form>
   ${cats.length?`<div class="bars">${cats.map(([c,v])=>`<div class="b"><span>${esc(c)}</span><span class="tr"><i style="width:${v/mx*100}%"></i></span><span class="v">${money(v)}</span></div>`).join('')}</div>`:''}
   <h2>Последние</h2>
-  ${ul(e.slice(0,40),o=>`<li><span class="t">${esc(o.text||o.cat)}<br><span class="meta">${esc(o.cat||'')} · ${esc(new Date((o.date||today())+'T12:00').toLocaleDateString('ru-RU',{day:'numeric',month:'short'}))}</span></span><b class="meta" style="color:var(--ink);font-size:15px">${money(+o.amount||0)}</b><button class="ic" data-del="${esc(o.id)}" aria-label="Удалить">×</button></li>`,'В этом месяце трат пока нет. Скажите, например: «потратил 200 на кофе».')}
+  ${ul(e.slice(0,40),o=>`<li><span class="t">${esc(o.text||o.cat)}<br><span class="meta">${esc(o.cat||'')} · ${esc(new Date((o.date||today())+'T12:00').toLocaleDateString('ru-RU',{day:'numeric',month:'short'}))}</span></span><b class="meta" style="color:var(--ink);font-size:15px">${money(+o.amount||0)}</b><button class="ic" data-del="${esc(o.id)}" aria-label="Удалить">×</button></li>`,'В этом месяце трат пока нет.')}
   <div class="info"><b>Банки.</b> Пока траты вводятся вручную или голосом. Следующим шагом можно подтягивать выписку Monobank автоматически через его личный токен (берётся на <a href="https://api.monobank.ua/" target="_blank" rel="noopener">api.monobank.ua</a>).</div>`;
 }
-function renderPrev(){
-  const p=$('#prev');
-  if(!preview.length){p.innerHTML='';return}
-  p.innerHTML=preview.map((o,i)=>`<div class="it"><button class="chip k-${o.kind}" data-cyc="${i}" title="Сменить тип">${KINDS[o.kind]}${o.kind==='expense'&&o.amount?' · '+esc(o.amount)+' ₴':''}${o.kind==='task'&&o.due?' · '+esc(dueLabel(o.due)):''}${o.top?' ★':''}</button>
-    <input value="${esc(o.text)}" data-pt="${i}" aria-label="Текст записи"><button class="ic" data-px="${i}" aria-label="Убрать" style="color:inherit">×</button></div>`).join('')+
-    `<div class="sub" style="color:#eef2f0;opacity:.75">Нажмите на цветную метку, чтобы сменить тип записи.</div>
-    <div class="row"><button class="hot" id="saveAll">Добавить всё (${preview.length})</button><button id="clearPrev" style="background:none;color:inherit;border-color:currentColor">Отмена</button></div>`;
-}
-
 /* ---------- разбор надиктованного (правила, без интернета) ---------- */
 const MARK='(?:надо|нужно|не забыть|не забудь|потом|затем|дальше|ещё|еще|также|а также|и ещё|и еще|идея|заметка|запомнить|цель|потратил|потратила|заплатил|заплатила|отдал|отдала)';
 const WD=['воскресенье','понедельник','вторник','сред','четверг','пятниц','суббот'];
@@ -318,95 +288,16 @@ function parseText(txt){
   }
   return out;
 }
-function parse(){
-  if(want)stopMic(false);
-  const txt=$('#dump').value.trim();
-  if(!txt){flash('Сначала надиктуйте или напишите что-нибудь');return}
-  preview=parseText(txt);
-  if(!preview.length)flash('Не нашёл ни одной записи');
-  renderPrev();
-}
-function saveAll(){
+function addItems(list){
   const now=Date.now();
-  preview.forEach((p,i)=>{
+  list.forEach((p,i)=>{
     const o={id:uid(),kind:p.kind,text:p.text,created:now+i,done:false,top:!!p.top};
     if(p.kind==='task')o.due=p.due||today();
     if(p.kind==='goal')o.month=month();
     if(p.kind==='expense'){o.amount=+p.amount||0;o.cat=p.cat||'Другое';o.date=today()}
-    put(o);
+    items[o.id]=o;
   });
-  flash('Добавлено записей: '+preview.length);
-  preview=[];$('#dump').value='';$('#live').textContent='';renderPrev();
-}
-
-/* ---------- микрофон (распознавание речи браузера) ---------- */
-const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-let rec=null, want=false, pend='', autoParse=false, endTimer=null, lang=(()=>{try{return localStorage.getItem('viking_lang')||'ru-RU'}catch(e){return 'ru-RU'}})();
-const IOS=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-const STANDALONE=!!(navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches));
-let kbMode=false;
-$('#dump').addEventListener('blur',()=>{if(kbMode&&$('#dump').value.trim()){kbMode=false;autoParse=true;finish()}});
-const setLangBtn=()=>{$('#lang').textContent=lang==='uk-UA'?'UA':'RU'};
-function micUi(on){$('#mic').classList.toggle('on',on);$('#mic').setAttribute('aria-label',on?'Остановить':'Диктовать');$('#micHint').textContent=on?'Слушаю… Говорите. Нажмите кнопку ещё раз, когда закончите, и я сразу разложу всё по спискам.':'Нажмите и говорите. Нажмите ещё раз, когда закончите.'}
-function appendText(t){t=t.trim();if(!t)return;const a=$('#dump');a.value=(a.value.trim()?a.value.trimEnd()+' ':'')+t}
-function finish(){
-  clearTimeout(endTimer);
-  if(pend){appendText(pend);pend=''}
-  $('#live').textContent='';micUi(false);
-  if(!autoParse)return;autoParse=false;
-  if($('#dump').value.trim()){parse();const p=$('#prev');if(p.scrollIntoView)p.scrollIntoView({behavior:'smooth',block:'center'})}
-  else flash('Ничего не расслышал. Говорите ближе к телефону и чуть громче, затем нажмите кнопку ещё раз.');
-}
-function startRec(){
-  rec=new SR();rec.lang=lang;rec.interimResults=true;rec.continuous=IOS;rec.maxAlternatives=1;
-  rec.onresult=e=>{let fin='',mid='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)fin+=r[0].transcript+' ';else mid+=r[0].transcript}
-    if(fin)appendText(fin);pend=mid;$('#live').textContent=mid?('«'+mid+'»'):''};
-  rec.onerror=e=>{
-    if(e.error==='not-allowed'){want=false;autoParse=false;flash('Нет доступа к микрофону. Настройки → Safari → Микрофон → Разрешить',8000)}
-    else if(e.error==='service-not-allowed'){want=false;autoParse=false;flash(IOS?'Включите диктовку: Настройки → Основные → Клавиатура → Включить диктовку, и Siri в Настройках':'Распознавание речи выключено в настройках телефона',9000)}
-    else if(e.error==='network'){want=false;flash('Для распознавания речи нужен интернет')}
-    else if(e.error==='audio-capture'){want=false;flash('Телефон не дал микрофон: возможно, он занят другим приложением')}
-    else if(e.error!=='no-speech'&&e.error!=='aborted'){flash('Ошибка распознавания: '+e.error)}
-  };
-  rec.onaudiostart=()=>{if(want)$('#micHint').textContent='Микрофон включён, говорите… Нажмите кнопку ещё раз, когда закончите.'};
-  rec.onend=()=>{
-    if(pend){appendText(pend);pend=''}
-    if(want){try{rec.start();return}catch(err){want=false}}
-    finish();
-  };
-  rec.start();
-}
-function stopMic(parseAfter){
-  if(!want&&!autoParse)return;
-  want=false;autoParse=!!parseAfter;
-  try{rec&&rec.stop()}catch(e){}
-  clearTimeout(endTimer);endTimer=setTimeout(finish,1500); // если телефон не сообщил об окончании
-}
-$('#mic').addEventListener('click',()=>{
-  if(!SR){const a=$('#dump');a.focus();$('#micHint').textContent='Этот браузер не умеет распознавать речь. Откройте Викинг в Chrome (Android) или Safari (iPhone), либо нажмите микрофон на клавиатуре.';return}
-  if(IOS&&STANDALONE){kbMode=true;const a=$('#dump');a.focus();$('#micHint').textContent='Apple не даёт микрофон приложениям с экрана «Домой». Нажмите значок микрофона на клавиатуре внизу, говорите, потом «Готово» или тап мимо поля, и я сразу разложу всё по спискам.';$('#micHint').style.fontWeight='600';return}
-  if(want){stopMic(true);$('#micHint').textContent='Раскладываю…';return}
-  want=true;autoParse=false;pend='';micUi(true);
-  try{startRec()}catch(e){want=false;micUi(false);flash('Не удалось включить микрофон')}
-});
-$('#lang').addEventListener('click',()=>{lang=lang==='ru-RU'?'uk-UA':'ru-RU';try{localStorage.setItem('viking_lang',lang)}catch(e){}setLangBtn();if(want){stopMic(false)}flash(lang==='uk-UA'?'Распознаю украинскую речь':'Распознаю русскую речь')});
-
-/* ---------- курс доллара ---------- */
-async function loadRate(){
-  const s=settings();
-  if(s.usdSrc&&s.usdSrc!=='вручную'&&s.date===today())return;
-  if(s.usdSrc==='вручную'&&s.date===today())return;
-  try{
-    const r=await fetch('https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?valcode=USD&json');
-    const j=await r.json();const v=j&&j[0]&&+j[0].rate;
-    if(v>0){put({...settings(),usd:v,usdSrc:'НБУ',date:today()});return}
-  }catch(e){}
-  try{
-    const r=await fetch('https://api.monobank.ua/bank/currency');const j=await r.json();
-    const u=Array.isArray(j)&&j.find(x=>x.currencyCodeA===840&&x.currencyCodeB===980);
-    const v=u&&(u.rateSell||u.rateCross);
-    if(v>0)put({...settings(),usd:v,usdSrc:'Monobank',date:today()});
-  }catch(e){}
+  saveLocal();render();
 }
 
 /* ---------- резервная копия ---------- */
@@ -432,45 +323,36 @@ document.addEventListener('click',e=>{
   else if(ds.del)del(ds.del);
   else if(ds.move){const o={...items[ds.move]};o.month=month();put(o)}
   else if(ds.nf){noteFilter=ds.nf;render()}
-  else if(ds.cyc!==undefined){const ks=Object.keys(KINDS),p=preview[+ds.cyc];p.kind=ks[(ks.indexOf(p.kind)+1)%ks.length];
-    if(p.kind==='expense'&&!p.amount){const m=p.text.match(/\d+([.,]\d+)?/);p.amount=m?parseFloat(m[0].replace(',','.')):0;p.cat=catOf(p.text.toLowerCase())}
-    if(p.kind==='task'&&!p.due)p.due=today();renderPrev()}
-  else if(ds.px!==undefined){preview.splice(+ds.px,1);renderPrev()}
-  else if(t.id==='saveAll')saveAll();
-  else if(t.id==='clearPrev'){preview=[];renderPrev()}
-  else if(t.id==='parse')parse();
   else if(t.id==='undo'&&last){put(last);last=null;$('#toast').style.display='none'}
-  else if(t.id==='rateBtn'){const f=$('#rateForm');f.style.display=f.style.display==='flex'?'none':'flex';$('#rateIn').value=settings().usd||'';$('#rateIn').focus()}
 });
 document.addEventListener('input',e=>{
-  if(e.target.dataset.pt!==undefined)preview[+e.target.dataset.pt].text=e.target.value;
   if(e.target.id==='q'){q=e.target.value;const pos=e.target.selectionStart;render();const n=$('#q');n.focus();n.setSelectionRange(pos,pos)}
 });
 document.addEventListener('submit',e=>{
   e.preventDefault();const f=e.target, kind=f.dataset.form;
-  if(f.id==='rateForm'){const v=parseFloat($('#rateIn').value.replace(',','.'));if(v>0){put({...settings(),usd:v,usdSrc:'вручную',date:today()});f.style.display='none'}return}
   if(!kind)return;
   const fd=Object.fromEntries(new FormData(f)), o={id:uid(),created:Date.now(),done:false};
   if(kind==='expense'){const a=parseFloat(String(fd.amount).replace(',','.').replace(/\s/g,''));if(!(a>0)){flash('Укажите сумму');return}Object.assign(o,{kind,amount:a,cat:fd.cat,text:fd.text.trim(),date:today()})}
   else{const tx=(fd.text||'').trim();if(!tx)return;o.text=tx;o.kind=kind==='note'?fd.kind:kind;if(kind==='task')o.due=fd.due||null;if(kind==='goal')o.month=month()}
+  if(kind==='task'){const parts=splitVerbs(o.text.replace(/[,;]\s*/g,' , ')).join(' | ').split(/\s*(?:\||,)\s*/).map(x=>x.trim()).filter(x=>x.length>1);
+    if(parts.length>1){addItems(parts.map(x=>({kind:'task',text:cap(x),due:o.due})));flash('Добавлено задач: '+parts.length);const inp=$('#view form[data-form=task] input');if(inp)inp.focus();return}}
   put(o);
   const inp=$('#view form[data-form='+kind+'] input');if(inp)inp.focus();
 });
 let tt;function flash(msg,undo,ms){if(typeof undo==='number'){ms=undo;undo=false}$('#toastT').textContent=msg;$('#undo').hidden=!undo;$('#toast').style.display='flex';clearTimeout(tt);tt=setTimeout(()=>{$('#toast').style.display='none'},ms||(undo?6000:4000))}
 
 /* ---------- старт ---------- */
-loadLocal();setLangBtn();
+loadLocal();
 const h=location.hash.slice(1);if(['tasks','month','ideas','money'].includes(h))tab=h;
-render();loadRate();
+render();
 // быстрое добавление из команды iPhone: .../viking/?add=текст
 {const qs=new URLSearchParams(location.search), add=(qs.get('add')||'').trim();
  if(add){
    try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}
-   preview=parseText(add);
-   if(preview.length){const names=preview.map(p=>p.text).slice(0,4).join(' · ');const n=preview.length;saveAll();flash('Добавлено '+n+': '+names+(n>4?'…':''),7000)}
-   else{$('#dump').value=add;flash('Не понял, что добавить. Текст в поле сверху.',6000)}
+   const list=parseText(add);
+   if(list.length){addItems(list);flash('Добавлено: '+list.map(p=>p.text).slice(0,4).join(' · '),7000)}
  }}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();loadRate()}else if(want)stopMic(false)});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
