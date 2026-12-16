@@ -113,7 +113,7 @@ nav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2}
 
   <section class="cap" aria-label="Быстрая запись">
     <h2>Скажи всё, что в голове</h2>
-    <p>Нажмите огненную кнопку и говорите. Между делами говорите «потом», «ещё», «идея», «потратил», и Викинг разложит всё по спискам.</p>
+    <p>Нажмите огненную кнопку, говорите, нажмите её ещё раз, и всё разложится само. Между делами говорите «потом», «ещё», «идея», «потратил», и Викинг разложит всё по спискам.</p>
     <textarea id="dump" placeholder="Например: завтра позвонить бухгалтеру потом купить корм собаке потратил 350 на такси идея сделать сайт для мастерской цель на месяц закрыть кредит"></textarea>
     <div class="live" id="live"></div>
     <div class="bar">
@@ -299,7 +299,7 @@ function parseText(txt){
   return out;
 }
 function parse(){
-  stopMic();
+  if(want)stopMic(false);
   const txt=$('#dump').value.trim();
   if(!txt){flash('Сначала надиктуйте или напишите что-нибудь');return}
   preview=parseText(txt);
@@ -321,29 +321,47 @@ function saveAll(){
 
 /* ---------- микрофон (распознавание речи браузера) ---------- */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-let rec=null, want=false, lang=(()=>{try{return localStorage.getItem('viking_lang')||'ru-RU'}catch(e){return 'ru-RU'}})();
+let rec=null, want=false, pend='', autoParse=false, endTimer=null, lang=(()=>{try{return localStorage.getItem('viking_lang')||'ru-RU'}catch(e){return 'ru-RU'}})();
+const IOS=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const setLangBtn=()=>{$('#lang').textContent=lang==='uk-UA'?'UA':'RU'};
-function micUi(on){$('#mic').classList.toggle('on',on);$('#mic').setAttribute('aria-label',on?'Остановить':'Диктовать');$('#micHint').textContent=on?'Слушаю… Нажмите ещё раз, чтобы закончить.':'Нажмите и говорите. Нажмите ещё раз, чтобы закончить.'}
+function micUi(on){$('#mic').classList.toggle('on',on);$('#mic').setAttribute('aria-label',on?'Остановить':'Диктовать');$('#micHint').textContent=on?'Слушаю… Говорите. Нажмите кнопку ещё раз, когда закончите, и я сразу разложу всё по спискам.':'Нажмите и говорите. Нажмите ещё раз, когда закончите.'}
 function appendText(t){t=t.trim();if(!t)return;const a=$('#dump');a.value=(a.value.trim()?a.value.trimEnd()+' ':'')+t}
+function finish(){
+  clearTimeout(endTimer);
+  if(pend){appendText(pend);pend=''}
+  $('#live').textContent='';micUi(false);
+  if(!autoParse)return;autoParse=false;
+  if($('#dump').value.trim()){parse();const p=$('#prev');if(p.scrollIntoView)p.scrollIntoView({behavior:'smooth',block:'center'})}
+  else flash('Ничего не расслышал. Говорите ближе к телефону и чуть громче, затем нажмите кнопку ещё раз.');
+}
 function startRec(){
-  rec=new SR();rec.lang=lang;rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;
+  rec=new SR();rec.lang=lang;rec.interimResults=true;rec.continuous=IOS;rec.maxAlternatives=1;
   rec.onresult=e=>{let fin='',mid='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)fin+=r[0].transcript+' ';else mid+=r[0].transcript}
-    if(fin){appendText(fin)}$('#live').textContent=mid};
+    if(fin)appendText(fin);pend=mid;$('#live').textContent=mid?('«'+mid+'»'):''};
   rec.onerror=e=>{
-    if(e.error==='not-allowed'||e.error==='service-not-allowed'){want=false;flash('Разрешите доступ к микрофону для этого сайта в настройках телефона')}
+    if(e.error==='not-allowed'||e.error==='service-not-allowed'){want=false;autoParse=false;flash('Разрешите доступ к микрофону для этого сайта в настройках телефона')}
     else if(e.error==='network'){want=false;flash('Для распознавания речи нужен интернет')}
   };
-  rec.onend=()=>{$('#live').textContent='';if(want){try{rec.start()}catch(err){want=false;micUi(false)}}else micUi(false)};
+  rec.onend=()=>{
+    if(pend){appendText(pend);pend=''}
+    if(want){try{rec.start();return}catch(err){want=false}}
+    finish();
+  };
   rec.start();
 }
-function stopMic(){if(want){want=false;try{rec&&rec.stop()}catch(e){}micUi(false)}}
+function stopMic(parseAfter){
+  if(!want&&!autoParse)return;
+  want=false;autoParse=!!parseAfter;
+  try{rec&&rec.stop()}catch(e){}
+  clearTimeout(endTimer);endTimer=setTimeout(finish,1500); // если телефон не сообщил об окончании
+}
 $('#mic').addEventListener('click',()=>{
   if(!SR){const a=$('#dump');a.focus();$('#micHint').textContent='Этот браузер не умеет распознавать речь. Откройте Викинг в Chrome (Android) или Safari (iPhone), либо нажмите микрофон на клавиатуре.';return}
-  if(want){stopMic();return}
-  want=true;micUi(true);
+  if(want){stopMic(true);$('#micHint').textContent='Раскладываю…';return}
+  want=true;autoParse=false;pend='';micUi(true);
   try{startRec()}catch(e){want=false;micUi(false);flash('Не удалось включить микрофон')}
 });
-$('#lang').addEventListener('click',()=>{lang=lang==='ru-RU'?'uk-UA':'ru-RU';try{localStorage.setItem('viking_lang',lang)}catch(e){}setLangBtn();if(want){stopMic()}flash(lang==='uk-UA'?'Распознаю украинскую речь':'Распознаю русскую речь')});
+$('#lang').addEventListener('click',()=>{lang=lang==='ru-RU'?'uk-UA':'ru-RU';try{localStorage.setItem('viking_lang',lang)}catch(e){}setLangBtn();if(want){stopMic(false)}flash(lang==='uk-UA'?'Распознаю украинскую речь':'Распознаю русскую речь')});
 
 /* ---------- курс доллара ---------- */
 async function loadRate(){
@@ -416,7 +434,7 @@ let tt;function flash(msg,undo){$('#toastT').textContent=msg;$('#undo').hidden=!
 loadLocal();setLangBtn();
 const h=location.hash.slice(1);if(['tasks','month','ideas','money'].includes(h))tab=h;
 render();loadRate();
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();loadRate()}else stopMic()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();loadRate()}else if(want)stopMic(false)});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
