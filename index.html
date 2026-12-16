@@ -28,7 +28,11 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-u
 .wrap{max-width:720px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) max(4vw,14px) 18px}
 h1,h2,.num,.brand{font-family:Oswald,Inter,sans-serif;font-weight:600;line-height:1.05}
 .brand{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:700;letter-spacing:.04em;margin-bottom:6px}
-.brand svg{width:40px;height:28px}
+.brand img{border-radius:14px;flex:none}
+.brand h1{margin:0;font-size:clamp(34px,8vw,46px);letter-spacing:.02em}
+.bk{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#16403c;color:#eef2f0;border-radius:16px;padding:12px 14px;margin-top:14px}
+.bk span{flex:1 1 180px;font-size:14px}
+.bk .lat{background:none;color:inherit;border-color:#ffffff55}
 h1{font-size:clamp(30px,7vw,42px);margin:4px 0 2px;text-wrap:balance}
 h2{font-size:22px;margin:24px 0 10px}
 .top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
@@ -131,14 +135,15 @@ h2 small{font:500 14px Inter,sans-serif;color:var(--mute)}
 <body>
 <div class="wrap">
   <div class="top">
-    <div><div class="brand"><svg viewBox="0 0 40 28" aria-hidden="true"><path d="M20 2v17" stroke="currentColor" stroke-width="2"/><path d="M21 4l11 7-11 6z" fill="#e2622b"/><path d="M2 18c3 0 4 2 4 2h28s1-2 4-2c-1 5-5 8-10 8H12C7 26 3 23 2 18z" fill="currentColor"/></svg>Viking</div><div class="sub" id="today"></div><h1>Что сегодня важно</h1></div>
+    <div><div class="brand"><img src="icon-192.png" alt="" width="52" height="52"><h1>Viking</h1></div><div class="sub" id="today"></div></div>
   </div>
 
+  <div id="bk"></div>
   <main id="view"></main>
 
   <details class="backup"><summary>Резервная копия данных</summary>
-    <p class="sub">Все записи хранятся только на этом телефоне. Время от времени сохраняйте копию в файл, чтобы не потерять их при смене телефона или очистке браузера.</p>
-    <div class="row"><button id="exp">Сохранить в файл</button><label class="sub" style="display:flex;align-items:center;gap:8px"><input type="file" id="imp" accept=".json,application/json" style="max-width:220px">загрузить из файла</label></div>
+    <p class="sub">Записи хранятся на этом телефоне. Раз в день Viking предложит сохранить копию: в «Файлы», в Телеграм или отправить кому-то. Восстановить: «Загрузить из файла» и выберите сохранённую копию.</p>
+    <div class="row"><button id="exp" class="hot">Сохранить копию</button><label class="sub" style="display:flex;align-items:center;gap:8px"><input type="file" id="imp" accept=".json,application/json" style="max-width:220px">загрузить из файла</label></div>
   </details>
 </div>
 
@@ -193,7 +198,7 @@ function rollOver(){
   if(n)saveLocal();
 }
 function render(){
-  rollOver();lastDay=today();
+  rollOver();lastDay=today();if(typeof renderBk==='function')renderBk();
   const d=new Date();
   $('#today').textContent=d.toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'});
   for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-current',b.dataset.tab===tab);
@@ -350,10 +355,25 @@ function addItems(list){
 }
 
 /* ---------- резервная копия ---------- */
-$('#exp').addEventListener('click',()=>{
-  const blob=new Blob([JSON.stringify(items,null,1)],{type:'application/json'});
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='viking-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();
-});
+function bkGet(){try{return localStorage.getItem('viking_backup')||''}catch(e){return ''}}
+function bkMark(){try{localStorage.setItem('viking_backup',today())}catch(e){}renderBk()}
+let bkLater=false;
+function renderBk(){
+  const n=Object.values(items).filter(o=>o.kind&&o.kind!=='settings').length;
+  const show=n>0&&bkGet()!==today()&&!bkLater;
+  $('#bk').innerHTML=show?`<div class="bk"><span>Сохраните копию записей за сегодня: в «Файлы», в Телеграм или кому-нибудь. Если что-то случится с телефоном, всё можно будет загрузить обратно.</span><button class="hot" data-bk>Сохранить копию</button><button class="lat" data-bklater>Позже</button></div>`:'';
+}
+async function doBackup(){
+  const json=JSON.stringify(items,null,1), name='viking-'+today()+'.json';
+  let f=null;try{f=new File([json],name,{type:'application/json'})}catch(e){}
+  if(f&&navigator.canShare&&navigator.canShare({files:[f]})){
+    try{await navigator.share({files:[f],title:'Viking — копия '+today()});bkMark();flash('Копия сохранена');return}
+    catch(e){if(e&&e.name==='AbortError')return}
+  }
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([json],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();a.remove();
+  bkMark();flash('Файл копии скачан');
+}
+$('#exp').addEventListener('click',doBackup);
 $('#imp').addEventListener('change',async e=>{
   const f=e.target.files[0];if(!f)return;
   try{const data=JSON.parse(await f.text());if(typeof data!=='object'||!data)throw 0;let n=0;
@@ -384,6 +404,8 @@ setInterval(()=>{if(today()!==lastDay)render()},30000);
 document.addEventListener('click',e=>{
   const t=e.target.closest('button,input[type=checkbox]');if(!t)return;
   const ds=t.dataset;
+  if(ds.bk!==undefined){doBackup();return}
+  if(ds.bklater!==undefined){bkLater=true;renderBk();return}
   if(ds.tab){tab=ds.tab;q='';render();scrollTo({top:$('#view').offsetTop-10})}
   else if(ds.done){const o={...items[ds.done]};o.done=t.checked;o.doneAt=t.checked?today():null;put(o)}
   else if(ds.when){if(ds.when==='cal')openCal(curDue(),d=>{pick=d?{mode:'date',date:d}:{mode:'none'};if(d===today())pick={mode:'today'};if(d===plus(1))pick={mode:'tomorrow'};savePick();render()});else{pick={mode:ds.when};savePick();render()}}
