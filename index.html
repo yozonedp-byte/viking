@@ -135,12 +135,17 @@ h2 small{font:500 14px Inter,sans-serif;color:var(--mute)}
 <body>
 <div class="wrap">
   <div class="top">
-    <div><div class="brand"><img src="icon-192.png" alt="" width="52" height="52"><h1>Viking</h1></div><div class="sub" id="today"></div></div>
+    <div><div class="brand"><img src="icon-192.png" alt="" width="52" height="52"><h1>Viking</h1></div><div class="sub" id="today"></div><div class="sub" id="syncSt"></div></div>
   </div>
 
   <div id="bk"></div>
   <main id="view"></main>
 
+  <details class="backup" id="gs"><summary>Google Таблица: автосохранение</summary>
+    <p class="sub">Подключите свою Google Таблицу, и Viking будет сам сохранять туда все задачи, цели, идеи и траты, а при открытии подтягивать изменения с других устройств. Инструкция: <a href="https://github.com/yozonedp-byte/viking/blob/main/google-script.gs" target="_blank" rel="noopener">код и шаги настройки</a>.</p>
+    <form class="add" id="syncForm"><input id="syncUrl" placeholder="Адрес веб-приложения https://script.google.com/…" autocomplete="off" style="flex:1 1 100%"><input id="syncKey" type="password" placeholder="Пароль из скрипта" autocomplete="off"><button class="hot">Подключить</button></form>
+    <div class="row" id="syncBtns" hidden><button id="syncNow">Синхронизировать сейчас</button><button id="syncOff">Отключить</button></div>
+  </details>
   <details class="backup"><summary>Резервная копия данных</summary>
     <p class="sub">Записи хранятся на этом телефоне. Раз в день Viking предложит сохранить копию: в «Файлы», в Телеграм или отправить кому-то. Восстановить: «Загрузить из файла» и выберите сохранённую копию.</p>
     <div class="row"><button id="exp" class="hot">Сохранить копию</button><label class="sub" style="display:flex;align-items:center;gap:8px"><input type="file" id="imp" accept=".json,application/json" style="max-width:220px">загрузить из файла</label></div>
@@ -185,16 +190,16 @@ const LK='viking_items_v1';
 
 /* ---------- хранение (на устройстве) ---------- */
 function loadLocal(){try{items=JSON.parse(localStorage.getItem(LK)||'{}')||{}}catch(e){items={}}}
-function saveLocal(){try{localStorage.setItem(LK,JSON.stringify(items))}catch(e){flash('Не удалось сохранить: память браузера недоступна')}}
-function put(o){items[o.id]=o;saveLocal();render()}
-function del(id){const o=items[id];if(!o)return;delete items[id];saveLocal();render();last=o;flash('Удалено','undo')}
+function saveLocal(){try{localStorage.setItem(LK,JSON.stringify(items))}catch(e){flash('Не удалось сохранить: память браузера недоступна')}if(typeof schedSync==='function')schedSync()}
+function put(o){o.upd=Date.now();items[o.id]=o;saveLocal();render()}
+function del(id){const o=items[id];if(!o)return;items[id]={id,deleted:true,upd:Date.now()};saveLocal();render();last=o;flash('Удалено','undo')}
 const settings=()=>items.settings||{id:'settings',kind:'settings'};
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 
 /* ---------- отрисовка ---------- */
 function rollOver(){
   const td=today();let n=0;
-  for(const o of Object.values(items))if(o.kind==='task'&&!o.done&&o.due&&o.due<td){o.due=td;o.rolled=true;n++}
+  for(const o of Object.values(items))if(o.kind==='task'&&!o.done&&o.due&&o.due<td){o.due=td;o.rolled=true;o.upd=Date.now();n++}
   if(n)saveLocal();
 }
 function render(){
@@ -345,7 +350,7 @@ function parseText(txt){
 function addItems(list){
   const now=Date.now();
   list.forEach((p,i)=>{
-    const o={id:uid(),kind:p.kind,text:p.text,created:now+i,done:false,top:!!p.top};
+    const o={id:uid(),kind:p.kind,text:p.text,created:now+i,upd:now+i,done:false,top:!!p.top};
     if(p.kind==='task')o.due=p.due===undefined?today():p.due;
     if(p.kind==='goal')o.month=month();
     if(p.kind==='expense'){o.amount=+p.amount||0;o.cat=p.cat||'Другое';o.date=today()}
@@ -360,7 +365,7 @@ function bkMark(){try{localStorage.setItem('viking_backup',today())}catch(e){}re
 let bkLater=false;
 function renderBk(){
   const n=Object.values(items).filter(o=>o.kind&&o.kind!=='settings').length;
-  const show=n>0&&bkGet()!==today()&&!bkLater;
+  const show=!sync&&n>0&&bkGet()!==today()&&!bkLater;
   $('#bk').innerHTML=show?`<div class="bk"><span>Сохраните копию записей за сегодня: в «Файлы», в Телеграм или кому-нибудь. Если что-то случится с телефоном, всё можно будет загрузить обратно.</span><button class="hot" data-bk>Сохранить копию</button><button class="lat" data-bklater>Позже</button></div>`:'';
 }
 async function doBackup(){
@@ -381,6 +386,39 @@ $('#imp').addEventListener('change',async e=>{
     saveLocal();render();flash('Загружено записей: '+n)}catch(err){flash('Это не файл копии Viking')}
   e.target.value='';
 });
+
+/* ---------- Google Таблица ---------- */
+let sync=(()=>{try{return JSON.parse(localStorage.getItem('viking_sync'))||null}catch(e){return null}})(), syncT=null, syncing=false, syncAgain=false;
+const saveSync=()=>{try{sync?localStorage.setItem('viking_sync',JSON.stringify(sync)):localStorage.removeItem('viking_sync')}catch(e){}};
+const hm=t=>new Date(t).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
+function syncUi(msg){
+  $('#syncSt').textContent=sync?(msg||('Google Таблица: '+(sync.last?'сохранено в '+hm(sync.last):'подключена'))):'';
+  $('#syncBtns').hidden=!sync;$('#syncForm').hidden=!!sync;
+}
+function schedSync(){if(!sync)return;clearTimeout(syncT);syncT=setTimeout(()=>doSync(false),2500)}
+async function doSync(manual){
+  if(!sync)return;if(syncing){syncAgain=true;return}
+  syncing=true;syncUi('Google Таблица: сохраняю…');
+  try{
+    const r=await fetch(sync.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({secret:sync.key,items})});
+    const j=await r.json();
+    if(!j||!j.ok)throw new Error(j&&j.error==='bad_secret'?'неверный пароль (или он не вписан в скрипт)':'таблица ответила ошибкой');
+    let ch=false;
+    for(const [id,v] of Object.entries(j.items||{})){const l=items[id];if(v&&typeof v==='object'&&(!l||(v.upd||0)>(l.upd||0))){items[id]=v;ch=true}}
+    if(ch){try{localStorage.setItem(LK,JSON.stringify(items))}catch(e){}render()}
+    sync.last=Date.now();saveSync();syncUi();
+    if(manual)flash('Сохранено в Google Таблицу');
+  }catch(e){syncUi('Google Таблица: нет связи'+(e&&e.message&&!/fetch/i.test(e.message)?', '+e.message:''));if(manual)flash('Не получилось: '+((e&&e.message)||'нет связи'),6000)}
+  finally{syncing=false;if(syncAgain){syncAgain=false;schedSync()}}
+}
+$('#syncForm').addEventListener('submit',e=>{e.preventDefault();e.stopPropagation();
+  const url=$('#syncUrl').value.trim(),key=$('#syncKey').value;
+  if(!/^https:\/\/script\.google(usercontent)?\.com\//.test(url)){flash('Вставьте адрес веб-приложения, он начинается с https://script.google.com/',6000);return}
+  if(!key){flash('Впишите пароль из скрипта');return}
+  sync={url,key};saveSync();syncUi();doSync(true);
+});
+$('#syncNow').addEventListener('click',()=>doSync(true));
+$('#syncOff').addEventListener('click',()=>{sync=null;saveSync();syncUi();renderBk();flash('Google Таблица отключена. Данные в ней остались.')});
 
 /* ---------- календарь ---------- */
 const MN=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
@@ -450,7 +488,8 @@ render();
    const list=parseText(add);
    if(list.length){addItems(list);flash('Добавлено: '+list.map(p=>p.text).slice(0,4).join(' · '),7000)}
  }}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();doSync(false)}});
+syncUi();doSync(false);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
