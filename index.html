@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Викинг</title>
+<meta name="description" content="Личный помощник: надиктуйте задачи, идеи и траты, и Викинг разложит их по спискам.">
+<meta name="theme-color" content="#16403c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Викинг">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: твёрдый, собранный инструмент — как снаряжение перед походом
+   IDEA: «Викинг» — морской журнал: всё, что сказал, ложится в трюм по местам
+   PICTURE: тёмно-фьордовая панель записи с большой кнопкой-огнём наверху
+   COLOUR and TYPE: иней #eef2f0, фьорд #16403c, железо #10201f, огонь #e2622b; Oswald + Inter
+   LAYOUT: одна колонка до 720px, вкладки снизу под пальцем */
+:root{color-scheme:light dark;--bg:#eef2f0;--ink:#10201f;--card:#fff;--line:#c9d6d2;--mute:#566b67;--hot:#e2622b;--soft:#e3ebe8}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1c1b;--ink:#e6eeeb;--card:#172a28;--line:#2a4440;--mute:#93aca7;--soft:#132422}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+.wrap{max-width:720px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) max(4vw,14px) 18px}
+h1,h2,.num,.brand{font-family:Oswald,Inter,sans-serif;font-weight:600;line-height:1.05}
+.brand{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:700;letter-spacing:.04em;margin-bottom:6px}
+.brand svg{width:40px;height:28px}
+h1{font-size:clamp(30px,7vw,42px);margin:4px 0 2px;text-wrap:balance}
+h2{font-size:22px;margin:24px 0 10px}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.sub{color:var(--mute);font-size:14px}
+.rate{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 12px;font-size:14px;text-align:right}
+.rate b{font-family:Oswald;font-size:20px;white-space:nowrap}
+.cap{margin-top:16px;background:#16403c;color:#eef2f0;border-radius:22px;padding:18px;box-shadow:0 10px 30px -18px #06222e}
+.cap h2{margin:0 0 4px;color:inherit}
+.cap p{margin:0 0 12px;opacity:.8;font-size:14px}
+.row{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap}
+textarea,input,select{font:16px Inter,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:44px}
+.cap textarea{width:100%;min-height:96px;resize:vertical;border:0}
+.live{min-height:20px;font-size:15px;opacity:.85;font-style:italic;margin:6px 2px}
+button{font:600 15px Inter,sans-serif;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.hot{background:var(--hot);color:#fff;border-color:var(--hot)}
+.mic{width:72px;height:72px;border-radius:50%;flex:none;background:var(--hot);border:0;display:grid;place-items:center;padding:0}
+.mic svg{width:32px;height:32px;fill:#fff}
+.mic.on{animation:pulse 1.2s infinite;background:#c0391b}
+@keyframes pulse{50%{box-shadow:0 0 0 14px #e2622b55}}
+@media(prefers-reduced-motion:reduce){.mic.on{animation:none;outline:4px solid #fff}}
+.cap .bar{display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.cap .bar .grow{flex:1 1 160px;font-size:13px;opacity:.85}
+.lang{min-height:36px;font-size:13px;background:none;color:inherit;border-color:#ffffff55}
+.prev{margin-top:12px;display:grid;gap:8px}
+.prev .it{display:flex;gap:8px;align-items:center;background:var(--card);color:var(--ink);border-radius:12px;padding:6px}
+.prev .it input{flex:1;border:0;min-height:38px}
+.chip{font-size:13px;font-weight:600;border-radius:99px;padding:4px 10px;min-height:32px;white-space:nowrap;border:0}
+.k-task{background:#cfe9f2;color:#06222e}.k-goal{background:#f6d2bf;color:#5a2410}.k-idea{background:#fff0b8;color:#4a3b00}.k-note{background:#e2e2f7;color:#24245a}.k-expense{background:#c9f0d8;color:#0c4024}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;z-index:5;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;max-width:180px;border:0;border-radius:0;background:none;min-height:60px;font-size:13px;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+nav button[aria-current=true]{color:var(--hot)}
+nav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.list li{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 6px 6px 12px}
+.list li .t{flex:1;overflow-wrap:anywhere}
+.list li.done .t{text-decoration:line-through;color:var(--mute)}
+.list .meta{font-size:12px;color:var(--mute);white-space:nowrap}
+.list .late{color:var(--hot);font-weight:600}
+.ck{width:26px;height:26px;accent-color:var(--hot);flex:none}
+.ic{min-height:40px;min-width:40px;padding:0;border:0;background:none;color:var(--mute);font-size:20px}
+.ic.star.on{color:var(--hot)}
+.add{display:flex;gap:8px;margin:10px 0 14px;flex-wrap:wrap}
+.add input{flex:1 1 180px}
+.empty{color:var(--mute);font-size:14px;padding:10px 2px}
+.act{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;align-items:end;height:70px;margin-top:6px}
+.act div{background:var(--hot);border-radius:4px 4px 0 0;min-height:3px}
+.act div.zero{background:var(--line)}
+.actl{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-top:4px}
+.big{font-size:clamp(34px,9vw,48px)}
+.bars{display:grid;gap:8px;margin:10px 0}
+.bars .b{display:grid;grid-template-columns:7.5em minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}
+.bars .tr{height:12px;background:var(--soft);border-radius:6px;overflow:hidden}
+.bars .tr i{display:block;height:100%;background:var(--hot);border-radius:6px}
+.bars .v{white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}
+.note{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;gap:8px;align-items:flex-start}
+.note .t{flex:1;white-space:pre-wrap;overflow-wrap:anywhere}
+.notes{display:grid;gap:8px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.info{background:var(--soft);border:1px dashed var(--line);border-radius:14px;padding:12px;font-size:14px;margin-top:16px}
+.info a{color:inherit}
+.prog{height:10px;background:var(--soft);border-radius:5px;overflow:hidden;margin:6px 0 12px}
+.prog i{display:block;height:100%;background:var(--hot)}
+.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:92vw;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:12px;font-size:14px;display:none;gap:12px;align-items:center;z-index:9}
+.toast button{min-height:32px;background:var(--hot);color:#fff;border:0}
+.rateed{display:none;gap:6px;margin-top:6px}
+.rateed input{width:100px}
+.backup{margin-top:28px;border-top:1px solid var(--line);padding-top:14px}
+.backup summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:32px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div><div class="brand"><svg viewBox="0 0 40 28" aria-hidden="true"><path d="M20 2v17" stroke="currentColor" stroke-width="2"/><path d="M21 4l11 7-11 6z" fill="#e2622b"/><path d="M2 18c3 0 4 2 4 2h28s1-2 4-2c-1 5-5 8-10 8H12C7 26 3 23 2 18z" fill="currentColor"/></svg>Викинг</div><div class="sub" id="today"></div><h1>Что сегодня важно</h1></div>
+    <div class="rate"><div class="sub">Курс доллара <span id="rsrc"></span></div><b id="usd">…</b><div><button class="ic" id="rateBtn" style="font-size:13px;min-height:28px;width:auto">изменить</button></div>
+      <form class="rateed" id="rateForm"><input id="rateIn" inputmode="decimal" placeholder="41.50" aria-label="Курс гривны за доллар"><button class="hot">OK</button></form>
+    </div>
+  </div>
+
+  <section class="cap" aria-label="Быстрая запись">
+    <h2>Скажи всё, что в голове</h2>
+    <p>Нажмите огненную кнопку и говорите. Между делами говорите «потом», «ещё», «идея», «потратил», и Викинг разложит всё по спискам.</p>
+    <textarea id="dump" placeholder="Например: завтра позвонить бухгалтеру потом купить корм собаке потратил 350 на такси идея сделать сайт для мастерской цель на месяц закрыть кредит"></textarea>
+    <div class="live" id="live"></div>
+    <div class="bar">
+      <button class="mic" id="mic" aria-label="Диктовать"><svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V22h2v-3.1A7 7 0 0 0 19 12z"/></svg></button>
+      <span class="grow" id="micHint">Нажмите и говорите. Нажмите ещё раз, чтобы закончить.</span>
+      <button class="lang" id="lang" aria-label="Язык распознавания">RU</button>
+      <button class="hot" id="parse">Разложить</button>
+    </div>
+    <div class="prev" id="prev"></div>
+  </section>
+
+  <main id="view"></main>
+
+  <details class="backup"><summary>Резервная копия данных</summary>
+    <p class="sub">Все записи хранятся только на этом телефоне. Время от времени сохраняйте копию в файл, чтобы не потерять их при смене телефона или очистке браузера.</p>
+    <div class="row"><button id="exp">Сохранить в файл</button><label class="sub" style="display:flex;align-items:center;gap:8px"><input type="file" id="imp" accept=".json,application/json" style="max-width:220px">загрузить из файла</label></div>
+  </details>
+</div>
+
+<nav aria-label="Разделы">
+  <button data-tab="tasks"><svg viewBox="0 0 24 24"><path d="M4 6h2M4 12h2M4 18h2M9 6h11M9 12h11M9 18h11"/></svg>Задачи</button>
+  <button data-tab="month"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>Месяц</button>
+  <button data-tab="ideas"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3 11.2V16h6v-1.8A6 6 0 0 0 12 3z"/></svg>Идеи</button>
+  <button data-tab="money"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg>Траты</button>
+</nav>
+<div class="toast" id="toast"><span id="toastT"></span><button id="undo">Отменить</button></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>ymd(new Date());
+const plus=n=>{const d=new Date();d.setDate(d.getDate()+n);return ymd(d)};
+const month=()=>today().slice(0,7);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const money=n=>Math.round(n).toLocaleString('ru-RU')+' ₴';
+const KINDS={task:'Задача',goal:'Цель месяца',idea:'Идея',note:'Заметка',expense:'Трата'};
+const CATS=['Еда','Транспорт','Дом','Здоровье','Развлечения','Покупки','Связь','Другое'];
+const MONTHS=['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'];
+
+let items={}, tab='tasks', noteFilter='all', q='', preview=[], last=null;
+const LK='viking_items_v1';
+
+/* ---------- хранение (на устройстве) ---------- */
+function loadLocal(){try{items=JSON.parse(localStorage.getItem(LK)||'{}')||{}}catch(e){items={}}}
+function saveLocal(){try{localStorage.setItem(LK,JSON.stringify(items))}catch(e){flash('Не удалось сохранить: память браузера недоступна')}}
+function put(o){items[o.id]=o;saveLocal();render()}
+function del(id){const o=items[id];if(!o)return;delete items[id];saveLocal();render();last=o;flash('Удалено','undo')}
+const settings=()=>items.settings||{id:'settings',kind:'settings'};
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+
+/* ---------- отрисовка ---------- */
+function render(){
+  const d=new Date();
+  $('#today').textContent=d.toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'});
+  const s=settings();
+  $('#usd').textContent=s.usd?('1 $ = '+Number(s.usd).toFixed(2).replace('.',',')+' ₴'):'не указан';
+  $('#rsrc').textContent=s.usdSrc?('· '+s.usdSrc):'';
+  for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-current',b.dataset.tab===tab);
+  const all=Object.values(items).filter(o=>o.kind&&o.kind!=='settings');
+  $('#view').innerHTML=({tasks:vTasks,month:vMonth,ideas:vIdeas,money:vMoney})[tab](all);
+  renderPrev();
+}
+const dueLabel=d=>d===today()?'сегодня':d===plus(1)?'завтра':new Date(d+'T12:00').toLocaleDateString('ru-RU',{weekday:'short',day:'numeric',month:'short'});
+function taskLi(o){
+  const late=!o.done&&o.due&&o.due<today();
+  const due=o.due?dueLabel(o.due):'';
+  return `<li class="${o.done?'done':''}"><input type="checkbox" class="ck" data-done="${esc(o.id)}" ${o.done?'checked':''} aria-label="Готово">
+   <span class="t">${esc(o.text)}</span>${due?`<span class="meta ${late?'late':''}">${late?'просрочено, ':''}${esc(due)}</span>`:''}
+   <button class="ic star ${o.top?'on':''}" data-top="${esc(o.id)}" aria-label="Главное">★</button><button class="ic" data-del="${esc(o.id)}" aria-label="Удалить">×</button></li>`;
+}
+const ul=(arr,f,empty)=>arr.length?`<ul class="list">${arr.map(f).join('')}</ul>`:`<div class="empty">${empty}</div>`;
+const byTop=(a,b)=>(b.top?1:0)-(a.top?1:0)||(a.due||'9').localeCompare(b.due||'9')||a.created-b.created;
+function vTasks(all){
+  const t=all.filter(o=>o.kind==='task'), td=today();
+  const now=t.filter(o=>!o.done&&o.due&&o.due<=td).sort(byTop);
+  const later=t.filter(o=>!o.done&&o.due&&o.due>td).sort(byTop);
+  const nodate=t.filter(o=>!o.done&&!o.due).sort(byTop);
+  const doneToday=t.filter(o=>o.done&&o.doneAt===td);
+  const days=[...Array(14)].map((_,i)=>plus(i-13));
+  const cnt=days.map(dd=>t.filter(o=>o.done&&o.doneAt===dd).length);
+  const mx=Math.max(1,...cnt);
+  return `<h2>Сегодня</h2>
+  <form class="add" data-form="task"><input name="text" placeholder="Новая задача" aria-label="Новая задача" autocomplete="off">
+   <select name="due" aria-label="Когда"><option value="${td}">Сегодня</option><option value="${plus(1)}">Завтра</option><option value="">Без срока</option></select><button class="hot">Добавить</button></form>
+  ${ul(now,taskLi,'На сегодня пусто. Надиктуйте задачи сверху или добавьте вручную.')}
+  ${later.length?`<h2>Дальше</h2>${ul(later,taskLi,'')}`:''}
+  ${nodate.length?`<h2>Когда-нибудь</h2>${ul(nodate,taskLi,'')}`:''}
+  ${doneToday.length?`<h2>Сделано сегодня · ${doneToday.length}</h2>${ul(doneToday,taskLi,'')}`:''}
+  <h2>Активность за 2 недели</h2>
+  <div class="sub">Сколько задач закрыто каждый день. Сегодня: ${cnt[13]}, всего за 14 дней: ${cnt.reduce((a,b)=>a+b,0)}.</div>
+  <div class="act">${cnt.map((c,i)=>`<div class="${c?'':'zero'}" style="height:${c?Math.max(8,c/mx*100):4}%" title="${esc(days[i])}: ${c}"></div>`).join('')}</div>
+  <div class="actl"><span>${esc(new Date(days[0]+'T12:00').toLocaleDateString('ru-RU',{day:'numeric',month:'short'}))}</span><span>сегодня</span></div>`;
+}
+function vMonth(all){
+  const m=month(), g=all.filter(o=>o.kind==='goal'&&(o.month||m)===m).sort(byTop);
+  const done=g.filter(o=>o.done).length;
+  const old=all.filter(o=>o.kind==='goal'&&o.month&&o.month<m&&!o.done);
+  return `<h2>Главное на ${MONTHS[new Date().getMonth()]}</h2>
+  <div class="sub">${g.length?`Выполнено ${done} из ${g.length}`:'Три-пять целей на месяц, к которым стоит возвращаться каждый день.'}</div>
+  ${g.length?`<div class="prog"><i style="width:${done/g.length*100}%"></i></div>`:''}
+  <form class="add" data-form="goal"><input name="text" placeholder="Цель месяца, например: закрыть кредит" aria-label="Цель месяца" autocomplete="off"><button class="hot">Добавить</button></form>
+  ${ul(g,taskLi,'Целей пока нет.')}
+  ${old.length?`<h2>Не закрыто с прошлых месяцев</h2>${ul(old,o=>taskLi(o).replace('</li>',`<button data-move="${esc(o.id)}" style="min-height:36px;font-size:13px">В этот месяц</button></li>`),'')}`:''}`;
+}
+function vIdeas(all){
+  let n=all.filter(o=>(o.kind==='idea'||o.kind==='note')&&(noteFilter==='all'||o.kind===noteFilter));
+  if(q)n=n.filter(o=>o.text.toLowerCase().includes(q.toLowerCase()));
+  n.sort((a,b)=>b.created-a.created);
+  const f=(k,l)=>`<button data-nf="${k}" aria-pressed="${noteFilter===k}">${l}</button>`;
+  return `<h2>Идеи и заметки</h2>
+  <form class="add" data-form="note"><input name="text" placeholder="Запишите мысль" aria-label="Текст" autocomplete="off">
+   <select name="kind" aria-label="Тип"><option value="idea">Идея</option><option value="note">Заметка</option></select><button class="hot">Сохранить</button></form>
+  <div class="row" style="margin-bottom:10px"><div class="seg">${f('all','Все')}${f('idea','Идеи')}${f('note','Заметки')}</div>
+   <input id="q" type="search" placeholder="Поиск" aria-label="Поиск" value="${esc(q)}" style="flex:1 1 140px"></div>
+  <div class="notes">${n.length?n.map(o=>`<div class="note"><span class="chip k-${o.kind}">${KINDS[o.kind]}</span><span class="t">${esc(o.text)}</span>
+   <span class="meta sub">${esc(new Date(o.created).toLocaleDateString('ru-RU',{day:'numeric',month:'short'}))}</span><button class="ic" data-del="${esc(o.id)}" aria-label="Удалить">×</button></div>`).join(''):'<div class="empty">Здесь будут ваши идеи и заметки.</div>'}</div>`;
+}
+function vMoney(all){
+  const m=month(), e=all.filter(o=>o.kind==='expense'&&(o.date||'').startsWith(m)).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||b.created-a.created);
+  const sum=e.reduce((a,o)=>a+(+o.amount||0),0), usd=+settings().usd||0;
+  const by={};for(const o of e)by[o.cat||'Другое']=(by[o.cat||'Другое']||0)+(+o.amount||0);
+  const cats=Object.entries(by).sort((a,b)=>b[1]-a[1]), mx=cats.length?cats[0][1]:1;
+  const todaySum=e.filter(o=>o.date===today()).reduce((a,o)=>a+(+o.amount||0),0);
+  return `<h2>Траты за ${MONTHS[new Date().getMonth()]}</h2>
+  <div class="num big">${money(sum)}</div>
+  <div class="sub">${usd?'≈ '+Math.round(sum/usd).toLocaleString('ru-RU')+' $ · ':''}сегодня ${money(todaySum)}</div>
+  <form class="add" data-form="expense"><input name="amount" inputmode="decimal" placeholder="Сумма, ₴" aria-label="Сумма в гривнах" style="flex:0 1 130px">
+   <select name="cat" aria-label="Категория">${CATS.map(c=>`<option>${c}</option>`).join('')}</select>
+   <input name="text" placeholder="На что (необязательно)" aria-label="Описание" autocomplete="off"><button class="hot">Записать</button></form>
+  ${cats.length?`<div class="bars">${cats.map(([c,v])=>`<div class="b"><span>${esc(c)}</span><span class="tr"><i style="width:${v/mx*100}%"></i></span><span class="v">${money(v)}</span></div>`).join('')}</div>`:''}
+  <h2>Последние</h2>
+  ${ul(e.slice(0,40),o=>`<li><span class="t">${esc(o.text||o.cat)}<br><span class="meta">${esc(o.cat||'')} · ${esc(new Date((o.date||today())+'T12:00').toLocaleDateString('ru-RU',{day:'numeric',month:'short'}))}</span></span><b class="meta" style="color:var(--ink);font-size:15px">${money(+o.amount||0)}</b><button class="ic" data-del="${esc(o.id)}" aria-label="Удалить">×</button></li>`,'В этом месяце трат пока нет. Скажите, например: «потратил 200 на кофе».')}
+  <div class="info"><b>Банки.</b> Пока траты вводятся вручную или голосом. Следующим шагом можно подтягивать выписку Monobank автоматически через его личный токен (берётся на <a href="https://api.monobank.ua/" target="_blank" rel="noopener">api.monobank.ua</a>).</div>`;
+}
+function renderPrev(){
+  const p=$('#prev');
+  if(!preview.length){p.innerHTML='';return}
+  p.innerHTML=preview.map((o,i)=>`<div class="it"><button class="chip k-${o.kind}" data-cyc="${i}" title="Сменить тип">${KINDS[o.kind]}${o.kind==='expense'&&o.amount?' · '+esc(o.amount)+' ₴':''}${o.kind==='task'&&o.due?' · '+esc(dueLabel(o.due)):''}${o.top?' ★':''}</button>
+    <input value="${esc(o.text)}" data-pt="${i}" aria-label="Текст записи"><button class="ic" data-px="${i}" aria-label="Убрать" style="color:inherit">×</button></div>`).join('')+
+    `<div class="sub" style="color:#eef2f0;opacity:.75">Нажмите на цветную метку, чтобы сменить тип записи.</div>
+    <div class="row"><button class="hot" id="saveAll">Добавить всё (${preview.length})</button><button id="clearPrev" style="background:none;color:inherit;border-color:currentColor">Отмена</button></div>`;
+}
+
+/* ---------- разбор надиктованного (правила, без интернета) ---------- */
+const MARK='(?:надо|нужно|не забыть|не забудь|потом|затем|дальше|ещё|еще|также|а также|и ещё|и еще|идея|заметка|запомнить|цель|потратил|потратила|заплатил|заплатила|отдал|отдала)';
+const WD=['воскресенье','понедельник','вторник','сред','четверг','пятниц','суббот'];
+function findDue(low){
+  if(/послезавтра/.test(low))return plus(2);
+  if(/завтра/.test(low))return plus(1);
+  if(/сегодня/.test(low))return today();
+  let m=low.match(/через\s+(\d+)\s+(?:дн|день)/);if(m)return plus(+m[1]);
+  if(/через\s+неделю/.test(low))return plus(7);
+  for(let i=0;i<7;i++)if(new RegExp('(?:^|\\s)(?:в|во|до|на)?\\s*'+WD[i]).test(low)){const d=new Date();let k=(i-d.getDay()+7)%7||7;return plus(k)}
+  m=low.match(/(?:^|\s)(\d{1,2})[- ]?(?:го|числа)/);if(m){const d=new Date(),n=+m[1];if(n>=1&&n<=31){let t=new Date(d.getFullYear(),d.getMonth(),n);if(n<d.getDate())t=new Date(d.getFullYear(),d.getMonth()+1,n);return ymd(t)}}
+  return null;
+}
+function catOf(low){
+  const R=[['Транспорт',/такси|uber|bolt|убер|болт|метро|автобус|маршрутк|бензин|заправ|парковк|проезд/],['Еда',/еда|еду|продукт|обед|ужин|завтрак|кофе|кафе|ресторан|пицц|суши|сільпо|сильпо|атб|новус|доставк/],['Здоровье',/аптек|лекарств|врач|стоматолог|анализ|таблет/],['Развлечения',/кино|бар|клуб|концерт|игр|подписк/],['Связь',/связь|интернет|телефон|мобильн|киевстар|vodafone|водафон|лайф/],['Дом',/квартир|коммуналк|свет|газ|аренд|ремонт/],['Покупки',/одежд|обув|магазин|купил|купила|подарок|техник/]];
+  for(const [c,r] of R)if(r.test(low))return c;return 'Другое';
+}
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+function parseText(txt){
+  const parts=txt.replace(/\s+/g,' ').split(new RegExp('[\\n.;!?]+|,\\s*|\\s+(?='+MARK+'(?:\\s|:|$))','i'));
+  const out=[];
+  for(let s of parts){
+    s=(s||'').trim().replace(/^(?:и\s+|а\s+)?(?:потом|затем|дальше|ещё|еще|также|а также|и ещё|и еще)\s*/i,'').trim();
+    if(s.length<3)continue;
+    const low=s.toLowerCase(), top=/важно|срочно|обязательно|главное/.test(low);
+    const num=low.match(/(\d[\d\s]*(?:[.,]\d+)?)\s*(?:грн|гривен|гривны|гривну|₴|тысяч|тыс)?/);
+    if(/^(?:потратил|потратила|заплатил|заплатила|отдал|отдала)/.test(low)||(/потратил|заплатил|купил|купила/.test(low)&&num)){
+      if(num){let a=parseFloat(num[1].replace(/\s/g,'').replace(',','.'));if(/тысяч|тыс/.test(low)&&a<1000)a*=1000;
+        out.push({kind:'expense',text:cap(s.replace(/^(?:потратила?|заплатила?|отдала?)\s*/i,'')),amount:a,cat:catOf(low)});continue}
+    }
+    if(/^идея/.test(low)){out.push({kind:'idea',text:cap(s.replace(/^идея[:\s-]*/i,''))});continue}
+    if(/^(?:заметка|запомнить)/.test(low)){out.push({kind:'note',text:cap(s.replace(/^(?:заметка|запомнить)[:\s-]*/i,''))});continue}
+    if(/^цель|в этом месяце|за месяц|на месяц/.test(low)){out.push({kind:'goal',text:cap(s.replace(/^цель(?:\s+на\s+месяц)?[:\s-]*/i,'')),top});continue}
+    const t=s.replace(/^(?:надо|нужно|не забыть|не забудь)\s+/i,'');
+    out.push({kind:'task',text:cap(t),due:findDue(low)||today(),top});
+  }
+  return out;
+}
+function parse(){
+  stopMic();
+  const txt=$('#dump').value.trim();
+  if(!txt){flash('Сначала надиктуйте или напишите что-нибудь');return}
+  preview=parseText(txt);
+  if(!preview.length)flash('Не нашёл ни одной записи');
+  renderPrev();
+}
+function saveAll(){
+  const now=Date.now();
+  preview.forEach((p,i)=>{
+    const o={id:uid(),kind:p.kind,text:p.text,created:now+i,done:false,top:!!p.top};
+    if(p.kind==='task')o.due=p.due||today();
+    if(p.kind==='goal')o.month=month();
+    if(p.kind==='expense'){o.amount=+p.amount||0;o.cat=p.cat||'Другое';o.date=today()}
+    put(o);
+  });
+  flash('Добавлено записей: '+preview.length);
+  preview=[];$('#dump').value='';$('#live').textContent='';renderPrev();
+}
+
+/* ---------- микрофон (распознавание речи браузера) ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let rec=null, want=false, lang=(()=>{try{return localStorage.getItem('viking_lang')||'ru-RU'}catch(e){return 'ru-RU'}})();
+const setLangBtn=()=>{$('#lang').textContent=lang==='uk-UA'?'UA':'RU'};
+function micUi(on){$('#mic').classList.toggle('on',on);$('#mic').setAttribute('aria-label',on?'Остановить':'Диктовать');$('#micHint').textContent=on?'Слушаю… Нажмите ещё раз, чтобы закончить.':'Нажмите и говорите. Нажмите ещё раз, чтобы закончить.'}
+function appendText(t){t=t.trim();if(!t)return;const a=$('#dump');a.value=(a.value.trim()?a.value.trimEnd()+' ':'')+t}
+function startRec(){
+  rec=new SR();rec.lang=lang;rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;
+  rec.onresult=e=>{let fin='',mid='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)fin+=r[0].transcript+' ';else mid+=r[0].transcript}
+    if(fin){appendText(fin)}$('#live').textContent=mid};
+  rec.onerror=e=>{
+    if(e.error==='not-allowed'||e.error==='service-not-allowed'){want=false;flash('Разрешите доступ к микрофону для этого сайта в настройках телефона')}
+    else if(e.error==='network'){want=false;flash('Для распознавания речи нужен интернет')}
+  };
+  rec.onend=()=>{$('#live').textContent='';if(want){try{rec.start()}catch(err){want=false;micUi(false)}}else micUi(false)};
+  rec.start();
+}
+function stopMic(){if(want){want=false;try{rec&&rec.stop()}catch(e){}micUi(false)}}
+$('#mic').addEventListener('click',()=>{
+  if(!SR){const a=$('#dump');a.focus();$('#micHint').textContent='Этот браузер не умеет распознавать речь. Откройте Викинг в Chrome (Android) или Safari (iPhone), либо нажмите микрофон на клавиатуре.';return}
+  if(want){stopMic();return}
+  want=true;micUi(true);
+  try{startRec()}catch(e){want=false;micUi(false);flash('Не удалось включить микрофон')}
+});
+$('#lang').addEventListener('click',()=>{lang=lang==='ru-RU'?'uk-UA':'ru-RU';try{localStorage.setItem('viking_lang',lang)}catch(e){}setLangBtn();if(want){stopMic()}flash(lang==='uk-UA'?'Распознаю украинскую речь':'Распознаю русскую речь')});
+
+/* ---------- курс доллара ---------- */
+async function loadRate(){
+  const s=settings();
+  if(s.usdSrc&&s.usdSrc!=='вручную'&&s.date===today())return;
+  if(s.usdSrc==='вручную'&&s.date===today())return;
+  try{
+    const r=await fetch('https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?valcode=USD&json');
+    const j=await r.json();const v=j&&j[0]&&+j[0].rate;
+    if(v>0){put({...settings(),usd:v,usdSrc:'НБУ',date:today()});return}
+  }catch(e){}
+  try{
+    const r=await fetch('https://api.monobank.ua/bank/currency');const j=await r.json();
+    const u=Array.isArray(j)&&j.find(x=>x.currencyCodeA===840&&x.currencyCodeB===980);
+    const v=u&&(u.rateSell||u.rateCross);
+    if(v>0)put({...settings(),usd:v,usdSrc:'Monobank',date:today()});
+  }catch(e){}
+}
+
+/* ---------- резервная копия ---------- */
+$('#exp').addEventListener('click',()=>{
+  const blob=new Blob([JSON.stringify(items,null,1)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='viking-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();
+});
+$('#imp').addEventListener('change',async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{const data=JSON.parse(await f.text());if(typeof data!=='object'||!data)throw 0;let n=0;
+    for(const [k,v] of Object.entries(data))if(v&&typeof v==='object'&&v.kind&&!items[k]){items[k]=v;n++}
+    saveLocal();render();flash('Загружено записей: '+n)}catch(err){flash('Это не файл копии Викинга')}
+  e.target.value='';
+});
+
+/* ---------- события ---------- */
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button,input[type=checkbox]');if(!t)return;
+  const ds=t.dataset;
+  if(ds.tab){tab=ds.tab;q='';render();scrollTo({top:$('#view').offsetTop-10})}
+  else if(ds.done){const o={...items[ds.done]};o.done=t.checked;o.doneAt=t.checked?today():null;put(o)}
+  else if(ds.top){const o={...items[ds.top]};o.top=!o.top;put(o)}
+  else if(ds.del)del(ds.del);
+  else if(ds.move){const o={...items[ds.move]};o.month=month();put(o)}
+  else if(ds.nf){noteFilter=ds.nf;render()}
+  else if(ds.cyc!==undefined){const ks=Object.keys(KINDS),p=preview[+ds.cyc];p.kind=ks[(ks.indexOf(p.kind)+1)%ks.length];
+    if(p.kind==='expense'&&!p.amount){const m=p.text.match(/\d+([.,]\d+)?/);p.amount=m?parseFloat(m[0].replace(',','.')):0;p.cat=catOf(p.text.toLowerCase())}
+    if(p.kind==='task'&&!p.due)p.due=today();renderPrev()}
+  else if(ds.px!==undefined){preview.splice(+ds.px,1);renderPrev()}
+  else if(t.id==='saveAll')saveAll();
+  else if(t.id==='clearPrev'){preview=[];renderPrev()}
+  else if(t.id==='parse')parse();
+  else if(t.id==='undo'&&last){put(last);last=null;$('#toast').style.display='none'}
+  else if(t.id==='rateBtn'){const f=$('#rateForm');f.style.display=f.style.display==='flex'?'none':'flex';$('#rateIn').value=settings().usd||'';$('#rateIn').focus()}
+});
+document.addEventListener('input',e=>{
+  if(e.target.dataset.pt!==undefined)preview[+e.target.dataset.pt].text=e.target.value;
+  if(e.target.id==='q'){q=e.target.value;const pos=e.target.selectionStart;render();const n=$('#q');n.focus();n.setSelectionRange(pos,pos)}
+});
+document.addEventListener('submit',e=>{
+  e.preventDefault();const f=e.target, kind=f.dataset.form;
+  if(f.id==='rateForm'){const v=parseFloat($('#rateIn').value.replace(',','.'));if(v>0){put({...settings(),usd:v,usdSrc:'вручную',date:today()});f.style.display='none'}return}
+  if(!kind)return;
+  const fd=Object.fromEntries(new FormData(f)), o={id:uid(),created:Date.now(),done:false};
+  if(kind==='expense'){const a=parseFloat(String(fd.amount).replace(',','.').replace(/\s/g,''));if(!(a>0)){flash('Укажите сумму');return}Object.assign(o,{kind,amount:a,cat:fd.cat,text:fd.text.trim(),date:today()})}
+  else{const tx=(fd.text||'').trim();if(!tx)return;o.text=tx;o.kind=kind==='note'?fd.kind:kind;if(kind==='task')o.due=fd.due||null;if(kind==='goal')o.month=month()}
+  put(o);
+  const inp=$('#view form[data-form='+kind+'] input');if(inp)inp.focus();
+});
+let tt;function flash(msg,undo){$('#toastT').textContent=msg;$('#undo').hidden=!undo;$('#toast').style.display='flex';clearTimeout(tt);tt=setTimeout(()=>{$('#toast').style.display='none'},undo?6000:4000)}
+
+/* ---------- старт ---------- */
+loadLocal();setLangBtn();
+const h=location.hash.slice(1);if(['tasks','month','ideas','money'].includes(h))tab=h;
+render();loadRate();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();loadRate()}else stopMic()});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
