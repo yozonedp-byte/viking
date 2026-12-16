@@ -323,6 +323,9 @@ function saveAll(){
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 let rec=null, want=false, pend='', autoParse=false, endTimer=null, lang=(()=>{try{return localStorage.getItem('viking_lang')||'ru-RU'}catch(e){return 'ru-RU'}})();
 const IOS=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const STANDALONE=!!(navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches));
+let kbMode=false;
+$('#dump').addEventListener('blur',()=>{if(kbMode&&$('#dump').value.trim()){kbMode=false;autoParse=true;finish()}});
 const setLangBtn=()=>{$('#lang').textContent=lang==='uk-UA'?'UA':'RU'};
 function micUi(on){$('#mic').classList.toggle('on',on);$('#mic').setAttribute('aria-label',on?'Остановить':'Диктовать');$('#micHint').textContent=on?'Слушаю… Говорите. Нажмите кнопку ещё раз, когда закончите, и я сразу разложу всё по спискам.':'Нажмите и говорите. Нажмите ещё раз, когда закончите.'}
 function appendText(t){t=t.trim();if(!t)return;const a=$('#dump');a.value=(a.value.trim()?a.value.trimEnd()+' ':'')+t}
@@ -339,9 +342,13 @@ function startRec(){
   rec.onresult=e=>{let fin='',mid='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)fin+=r[0].transcript+' ';else mid+=r[0].transcript}
     if(fin)appendText(fin);pend=mid;$('#live').textContent=mid?('«'+mid+'»'):''};
   rec.onerror=e=>{
-    if(e.error==='not-allowed'||e.error==='service-not-allowed'){want=false;autoParse=false;flash('Разрешите доступ к микрофону для этого сайта в настройках телефона')}
+    if(e.error==='not-allowed'){want=false;autoParse=false;flash('Нет доступа к микрофону. Настройки → Safari → Микрофон → Разрешить',8000)}
+    else if(e.error==='service-not-allowed'){want=false;autoParse=false;flash(IOS?'Включите диктовку: Настройки → Основные → Клавиатура → Включить диктовку, и Siri в Настройках':'Распознавание речи выключено в настройках телефона',9000)}
     else if(e.error==='network'){want=false;flash('Для распознавания речи нужен интернет')}
+    else if(e.error==='audio-capture'){want=false;flash('Телефон не дал микрофон: возможно, он занят другим приложением')}
+    else if(e.error!=='no-speech'&&e.error!=='aborted'){flash('Ошибка распознавания: '+e.error)}
   };
+  rec.onaudiostart=()=>{if(want)$('#micHint').textContent='Микрофон включён, говорите… Нажмите кнопку ещё раз, когда закончите.'};
   rec.onend=()=>{
     if(pend){appendText(pend);pend=''}
     if(want){try{rec.start();return}catch(err){want=false}}
@@ -357,6 +364,7 @@ function stopMic(parseAfter){
 }
 $('#mic').addEventListener('click',()=>{
   if(!SR){const a=$('#dump');a.focus();$('#micHint').textContent='Этот браузер не умеет распознавать речь. Откройте Викинг в Chrome (Android) или Safari (iPhone), либо нажмите микрофон на клавиатуре.';return}
+  if(IOS&&STANDALONE){kbMode=true;const a=$('#dump');a.focus();$('#micHint').textContent='Apple не даёт микрофон приложениям с экрана «Домой». Нажмите значок микрофона на клавиатуре внизу, говорите, потом «Готово» или тап мимо поля, и я сразу разложу всё по спискам.';$('#micHint').style.fontWeight='600';return}
   if(want){stopMic(true);$('#micHint').textContent='Раскладываю…';return}
   want=true;autoParse=false;pend='';micUi(true);
   try{startRec()}catch(e){want=false;micUi(false);flash('Не удалось включить микрофон')}
@@ -428,7 +436,7 @@ document.addEventListener('submit',e=>{
   put(o);
   const inp=$('#view form[data-form='+kind+'] input');if(inp)inp.focus();
 });
-let tt;function flash(msg,undo){$('#toastT').textContent=msg;$('#undo').hidden=!undo;$('#toast').style.display='flex';clearTimeout(tt);tt=setTimeout(()=>{$('#toast').style.display='none'},undo?6000:4000)}
+let tt;function flash(msg,undo,ms){if(typeof undo==='number'){ms=undo;undo=false}$('#toastT').textContent=msg;$('#undo').hidden=!undo;$('#toast').style.display='flex';clearTimeout(tt);tt=setTimeout(()=>{$('#toast').style.display='none'},ms||(undo?6000:4000))}
 
 /* ---------- старт ---------- */
 loadLocal();setLangBtn();
