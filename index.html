@@ -3,21 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Викинг</title>
-<meta name="description" content="Личный помощник: надиктуйте задачи, идеи и траты, и Викинг разложит их по спискам.">
+<title>Viking</title>
+<meta name="description" content="Viking: личный помощник для задач, целей месяца, идей и трат.">
 <meta name="theme-color" content="#16403c">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Викинг">
+<meta name="apple-mobile-web-app-title" content="Viking">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: твёрдый, собранный инструмент — как снаряжение перед походом
-   IDEA: «Викинг» — морской журнал: всё, что сказал, ложится в трюм по местам
+   IDEA: «Viking» — морской журнал: всё, что сказал, ложится в трюм по местам
    PICTURE: тёмно-фьордовая панель записи с большой кнопкой-огнём наверху
    COLOUR and TYPE: иней #eef2f0, фьорд #16403c, железо #10201f, огонь #e2622b; Oswald + Inter
    LAYOUT: одна колонка до 720px, вкладки снизу под пальцем */
@@ -131,7 +131,7 @@ h2 small{font:500 14px Inter,sans-serif;color:var(--mute)}
 <body>
 <div class="wrap">
   <div class="top">
-    <div><div class="brand"><svg viewBox="0 0 40 28" aria-hidden="true"><path d="M20 2v17" stroke="currentColor" stroke-width="2"/><path d="M21 4l11 7-11 6z" fill="#e2622b"/><path d="M2 18c3 0 4 2 4 2h28s1-2 4-2c-1 5-5 8-10 8H12C7 26 3 23 2 18z" fill="currentColor"/></svg>Викинг</div><div class="sub" id="today"></div><h1>Что сегодня важно</h1></div>
+    <div><div class="brand"><svg viewBox="0 0 40 28" aria-hidden="true"><path d="M20 2v17" stroke="currentColor" stroke-width="2"/><path d="M21 4l11 7-11 6z" fill="#e2622b"/><path d="M2 18c3 0 4 2 4 2h28s1-2 4-2c-1 5-5 8-10 8H12C7 26 3 23 2 18z" fill="currentColor"/></svg>Viking</div><div class="sub" id="today"></div><h1>Что сегодня важно</h1></div>
   </div>
 
   <main id="view"></main>
@@ -358,7 +358,7 @@ $('#imp').addEventListener('change',async e=>{
   const f=e.target.files[0];if(!f)return;
   try{const data=JSON.parse(await f.text());if(typeof data!=='object'||!data)throw 0;let n=0;
     for(const [k,v] of Object.entries(data))if(v&&typeof v==='object'&&v.kind&&!items[k]){items[k]=v;n++}
-    saveLocal();render();flash('Загружено записей: '+n)}catch(err){flash('Это не файл копии Викинга')}
+    saveLocal();render();flash('Загружено записей: '+n)}catch(err){flash('Это не файл копии Viking')}
   e.target.value='';
 });
 
