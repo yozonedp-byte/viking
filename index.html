@@ -277,11 +277,31 @@ function catOf(low){
   const R=[['Транспорт',/такси|uber|bolt|убер|болт|метро|автобус|маршрутк|бензин|заправ|парковк|проезд/],['Еда',/еда|еду|продукт|обед|ужин|завтрак|кофе|кафе|ресторан|пицц|суши|сільпо|сильпо|атб|новус|доставк/],['Здоровье',/аптек|лекарств|врач|стоматолог|анализ|таблет/],['Развлечения',/кино|бар|клуб|концерт|игр|подписк/],['Связь',/связь|интернет|телефон|мобильн|киевстар|vodafone|водафон|лайф/],['Дом',/квартир|коммуналк|свет|газ|аренд|ремонт/],['Покупки',/одежд|обув|магазин|купил|купила|подарок|техник/]];
   for(const [c,r] of R)if(r.test(low))return c;return 'Другое';
 }
+const INF=/^[а-яёіїєґ]{2,}(?:ать|ять|еть|ить|оть|уть|ыть|ти|чь)(?:ся|сь)?$/;
+const NOT_INF=/^(?:опять|десять|девять|кровать|печать|благодать|ртуть|суть|зять|знать бы)$/;
+const HELP=/^(?:чтобы|чтоб|не|ни|сходить|пойти|поехать|заехать|съездить|начать|попробовать|постараться|успеть|забыть|надо|нужно|можно|хочу|буду|будем|бы|и)$/;
+const isInf=w=>INF.test(w)&&!NOT_INF.test(w);
+// «купить корм купить розетку купить шнур» → три отдельных дела
+function splitVerbs(part){
+  const ws=part.split(' ').filter(Boolean), out=[];let cur=[],seen=false;
+  for(let i=0;i<ws.length;i++){
+    const w=ws[i], lw=w.toLowerCase().replace(/[^а-яёіїєґa-z0-9-]/g,'');
+    const prev=cur.length?cur[cur.length-1].toLowerCase():'';
+    if(isInf(lw)&&seen&&cur.length&&!isInf(prev)&&(!HELP.test(prev)||prev==='и')){
+      if(prev==='и')cur.pop();
+      if(cur.length)out.push(cur.join(' '));cur=[];
+    }
+    if(isInf(lw))seen=true;
+    cur.push(w);
+  }
+  if(cur.length)out.push(cur.join(' '));
+  return out;
+}
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 function parseText(txt){
   const parts=txt.replace(/\s+/g,' ').split(new RegExp('[\\n.;!?]+|,\\s*|\\s+(?='+MARK+'(?:\\s|:|$))','i'));
   const out=[];
-  for(let s of parts){
+  for(let s of parts.flatMap(x=>splitVerbs((x||'').trim()))){
     s=(s||'').trim().replace(/^(?:и\s+|а\s+)?(?:потом|затем|дальше|ещё|еще|также|а также|и ещё|и еще)\s*/i,'').trim();
     if(s.length<3)continue;
     const low=s.toLowerCase(), top=/важно|срочно|обязательно|главное/.test(low);
