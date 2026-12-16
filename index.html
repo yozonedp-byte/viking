@@ -462,6 +462,14 @@ let tt;function flash(msg,undo,ms){if(typeof undo==='number'){ms=undo;undo=false
 loadLocal();setLangBtn();
 const h=location.hash.slice(1);if(['tasks','month','ideas','money'].includes(h))tab=h;
 render();loadRate();
+// быстрое добавление из команды iPhone: .../viking/?add=текст
+{const qs=new URLSearchParams(location.search), add=(qs.get('add')||'').trim();
+ if(add){
+   try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}
+   preview=parseText(add);
+   if(preview.length){const names=preview.map(p=>p.text).slice(0,4).join(' · ');const n=preview.length;saveAll();flash('Добавлено '+n+': '+names+(n>4?'…':''),7000)}
+   else{$('#dump').value=add;flash('Не понял, что добавить. Текст в поле сверху.',6000)}
+ }}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();loadRate()}else if(want)stopMic(false)});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
