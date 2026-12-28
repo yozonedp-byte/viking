@@ -75,10 +75,10 @@ function writeSheets(all) {
   table(ss, 'Задачи', ['Задача', 'Дата', 'Горит', 'Сделано', 'Когда сделано'],
     by('task').sort((a, b) => (a.done - b.done) || String(a.due || '9').localeCompare(String(b.due || '9')))
       .map(o => [safe(o.text), o.due || '', o.top ? '🔥' : '', o.done ? 'да' : '', o.doneAt || '']));
-  table(ss, 'Цели месяца', ['Цель', 'Месяц', 'Горит', 'Сделано'],
-    by('goal').map(o => [safe(o.text), o.month || '', o.top ? '🔥' : '', o.done ? 'да' : '']));
-  table(ss, 'Цели года', ['Цель', 'Год', 'Горит', 'Сделано'],
-    by('ygoal').map(o => [safe(o.text), o.year || '', o.top ? '🔥' : '', o.done ? 'да' : '']));
+  table(ss, 'Цели месяца', ['Цель', 'Месяц', 'Горит', 'Сделано', 'Шаги'],
+    by('goal').map(o => [safe(o.text), o.month || '', o.top ? '🔥' : '', o.done ? 'да' : '', (o.steps || []).map(x => x.t).join('; ')]));
+  table(ss, 'Цели года', ['Цель', 'Год', 'Горит', 'Сделано', 'Шаги'],
+    by('ygoal').map(o => [safe(o.text), o.year || '', o.top ? '🔥' : '', o.done ? 'да' : '', (o.steps || []).map(x => x.t).join('; ')]));
   const KN = { idea: 'Идея', note: 'Заметка', plan: 'План', wish: 'Желание', dream: 'Мечта' };
   table(ss, 'Идеи и мечты', ['Тип', 'Текст', 'Создано', 'Закреплено', 'Сбылось', 'Фото'],
     list.filter(o => KN[o.kind]).sort((a, b) => b.created - a.created)
@@ -87,6 +87,9 @@ function writeSheets(all) {
     by('want').map(o => [safe(o.text), +o.price || '', o.done ? (o.doneAt || 'да') : '']));
   table(ss, 'Списки в магазин', ['Список', 'Что купить', 'Куплено'],
     by('shop').flatMap(o => (o.list || []).map(i => [safe(o.text), safe(i.t), i.done ? 'да' : ''])));
+  table(ss, 'Доходы', ['Дата', 'Сумма, ₴', 'Категория', 'Откуда'],
+    by('income').sort((a, b) => String(b.date).localeCompare(String(a.date)))
+      .map(o => [o.date || '', +o.amount || 0, o.cat || '', safe(o.text)]));
   table(ss, 'Траты', ['Дата', 'Сумма, ₴', 'Категория', 'На что'],
     by('expense').sort((a, b) => String(b.date).localeCompare(String(a.date)))
       .map(o => [o.date || '', +o.amount || 0, o.cat || '', safe(o.text)]));
