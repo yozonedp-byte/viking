@@ -198,6 +198,8 @@ nav{top:0;right:auto;width:104px;flex-direction:column;justify-content:flex-star
 nav button{flex:0 0 auto;max-width:none;min-height:76px;font-size:13px}
 .toast{bottom:24px}
 }
+.note .wph{width:64px;height:64px}
+#npN{font-size:12px;margin-left:2px}
 .wph{width:76px;height:76px;object-fit:cover;border-radius:12px;flex:0 0 auto;cursor:zoom-in;background:var(--soft)}
 [hidden]{display:none!important}
 </style>
@@ -435,9 +437,11 @@ function suggest(){
 const DREAMY=['plan','wish','dream'];
 function noteCard(o){
   const dreamy=DREAMY.includes(o.kind);
-  return `<div class="note ${o.pin?'pinned':''}"><span class="chip k-${o.kind}">${KINDS[o.kind]}</span><span class="t">${esc(o.text)}</span>
+  const ph=o.photos||[];
+  return `<div class="note ${o.pin?'pinned':''}">${ph.length?`<img class="wph" data-ph="${esc(ph[ph.length-1])}" data-view="${esc(ph[ph.length-1])}" alt="Фото: ${esc(o.text)}">`:''}<span class="chip k-${o.kind}">${KINDS[o.kind]}</span><span class="t">${esc(o.text)}</span>
    <span class="meta sub">${esc(new Date(o.created).toLocaleDateString('ru-RU',{day:'numeric',month:'short'}))}</span>
    ${dreamy?`<button class="ic" data-fulfil="${esc(o.id)}" aria-label="${o.kind==='plan'?'Выполнено':'Сбылось'}" title="${o.kind==='plan'?'Выполнено':'Сбылось'}">✓</button>`:''}
+   <button class="ic" data-addph="${esc(o.id)}" aria-label="${ph.length?'Ещё фото':'Добавить фото'}" title="Фото"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
    <button class="ic pin ${o.pin?'on':''}" data-pin="${esc(o.id)}" aria-label="${o.pin?'Открепить':'Закрепить'}">${PIN}</button>
    <button class="ic" data-del="${esc(o.id)}" aria-label="Удалить">×</button></div>`;
 }
@@ -452,7 +456,7 @@ function vIdeas(all){
   const f=(k,l)=>`<button data-nf="${k}" aria-pressed="${noteFilter===k}">${l}</button>`;
   const head=`<h2>Идеи, планы, мечты</h2>
   <form class="add" data-form="note"><input name="text" placeholder="Запишите мысль" aria-label="Текст" autocomplete="off">
-   <select name="kind" aria-label="Тип">${['idea','note','plan','wish','dream'].map(k=>`<option value="${k}" ${noteFilter===k?'selected':''}>${KINDS[k]}</option>`).join('')}</select><button class="hot">Сохранить</button></form>
+   <select name="kind" aria-label="Тип">${['idea','note','plan','wish','dream'].map(k=>`<option value="${k}" ${noteFilter===k?'selected':''}>${KINDS[k]}</option>`).join('')}</select><button type="button" class="ic" data-notephoto aria-label="Прикрепить фото" title="Фото"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg><b id="npN">${pendPh.length||''}</b></button><button class="hot">Сохранить</button></form>
   <div class="seg" style="margin-bottom:10px">${f('all','Все')}${f('idea','Идеи')}${f('note','Заметки')}${f('plan','Планы')}${f('wish','Желания')}${f('dream','Мечты')}${f('done','Сбылось')}</div>
   <input id="q" type="search" placeholder="Поиск" aria-label="Поиск" value="${esc(q)}" style="width:100%;margin-bottom:12px">`;
   const match=o=>!q||o.text.toLowerCase().includes(q.toLowerCase());
@@ -662,11 +666,13 @@ async function fillPhotos(){
     if(d)im.src=d;else{im.alt='Фото ещё не загружено';im.classList.add('missing')}
   }
 }
-let phTarget=null;
+let phTarget=null, pendPh=[];
 const phInput=document.createElement('input');phInput.type='file';phInput.accept='image/*';phInput.hidden=true;document.body.appendChild(phInput);
 function askPhoto(id){phTarget=id;phInput.value='';phInput.click()}
 phInput.addEventListener('change',async()=>{
-  const f=phInput.files[0],id=phTarget;if(!f||!id||!items[id])return;
+  const f=phInput.files[0],id=phTarget;if(!f||!id)return;
+  if(id==='__new__'){try{flash('Сохраняю фото…');const data=await phShrink(f);const pid='ph_'+uid();await phPut(pid,data);pendPh.push(pid);const n=$('#npN');if(n)n.textContent=pendPh.length;flash('Фото прикреплено, теперь нажмите «Сохранить»')}catch(e){flash('Не получилось сохранить фото: '+((e&&e.message)||'ошибка'),6000)}return}
+  if(!items[id])return;
   try{flash('Сохраняю фото…');const data=await phShrink(f);const pid='ph_'+uid();await phPut(pid,data);
     const o={...items[id]};o.photos=[...(o.photos||[]),pid];put(o);flash('Фото добавлено')}
   catch(e){flash('Не получилось сохранить фото: '+((e&&e.message)||'ошибка'),6000)}
@@ -814,6 +820,7 @@ document.addEventListener('click',e=>{
   else if(ds.fulfil){const o={...items[ds.fulfil]};o.done=true;o.doneAt=today();o.pin=false;put(o);flash(o.kind==='plan'?'Выполнено! Запись в разделе «Сбылось», там можно добавить фото.':'Сбылось! Запись в разделе «Сбылось», там можно добавить фото.',6000)}
   else if(ds.unfulfil){const o={...items[ds.unfulfil]};o.done=false;o.doneAt=null;put(o)}
   else if(ds.addph)askPhoto(ds.addph);
+  else if(ds.notephoto!==undefined)askPhoto('__new__');
   else if(ds.view)viewPhoto(ds.view);
   else if(ds.dellist)del(ds.dellist);
   else if(ds.si){const [lid,iid]=ds.si.split('|');const o={...items[lid]};o.list=(o.list||[]).map(x=>x.id===iid?{...x,done:t.checked}:x);put(o)}
@@ -841,7 +848,7 @@ document.addEventListener('submit',e=>{
   if(kind==='want'){const tx=String(fd.text||'').trim();if(!tx)return;const pr=parseFloat(String(fd.price||'').replace(',','.').replace(/\s/g,''));Object.assign(o,{kind,text:tx,price:pr>0?pr:null});put(o);const inp=$('#view form[data-form=want] input');if(inp)inp.focus();return}
   if(kind==='shop'){const tx=String(fd.text||'').trim();if(!tx)return;Object.assign(o,{kind,text:cap(tx),list:[]});put(o);const inp=$('#view form[data-list="'+o.id+'"] input');if(inp)inp.focus();return}
   if(kind==='expense'){const a=parseFloat(String(fd.amount).replace(',','.').replace(/\s/g,''));if(!(a>0)){flash('Укажите сумму');return}Object.assign(o,{kind,amount:a,cat:fd.cat,text:fd.text.trim(),date:today()})}
-  else{const tx=(fd.text||'').trim();if(!tx)return;o.text=tx;o.kind=kind==='note'?fd.kind:kind;if(kind==='task'){o.due=curDue();o.top=pickFire}if(kind==='goal')o.month=goalMonth;if(kind==='ygoal')o.year=goalYear}
+  else{const tx=(fd.text||'').trim();if(!tx)return;o.text=tx;o.kind=kind==='note'?fd.kind:kind;if(kind==='note'&&pendPh.length){o.photos=pendPh;pendPh=[]}if(kind==='task'){o.due=curDue();o.top=pickFire}if(kind==='goal')o.month=goalMonth;if(kind==='ygoal')o.year=goalYear}
   if(kind==='task'){const parts=splitVerbs(o.text.replace(/[,;]\s*/g,' , ')).join(' | ').split(/\s*(?:\||,)\s*/).map(x=>x.trim()).filter(x=>x.length>1);
     if(parts.length>1){draft='';pickFire=false;addItems(parts.map(x=>({kind:'task',text:cap(x),due:o.due,top:o.top})));flash('Добавлено задач: '+parts.length);const inp=$('#view form[data-form=task] input');if(inp)inp.focus();return}}
   if(kind==='task'){draft='';pickFire=false}
