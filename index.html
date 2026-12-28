@@ -198,6 +198,7 @@ nav{top:0;right:auto;width:104px;flex-direction:column;justify-content:flex-star
 nav button{flex:0 0 auto;max-width:none;min-height:76px;font-size:13px}
 .toast{bottom:24px}
 }
+.wph{width:76px;height:76px;object-fit:cover;border-radius:12px;flex:0 0 auto;cursor:zoom-in;background:var(--soft)}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -470,7 +471,7 @@ function vShop(all){
   const lists=all.filter(o=>o.kind==='shop').sort((a,b)=>b.created-a.created);
   const sum=wants.reduce((a,o)=>a+(+o.price||0),0);
   const wantLi=o=>`<li class="${o.done?'done':''}"><input type="checkbox" class="ck" data-done="${esc(o.id)}" ${o.done?'checked':''} aria-label="Куплено">
-    <span class="t">${esc(o.text)}</span>${o.price?`<span class="meta" style="font-size:14px;color:var(--ink)">${money(+o.price)}</span>`:''}<button class="ic" data-del="${esc(o.id)}" aria-label="Удалить">×</button></li>`;
+    ${(o.photos||[]).length?`<img class="wph" data-ph="${esc(o.photos[o.photos.length-1])}" data-view="${esc(o.photos[o.photos.length-1])}" alt="Фото: ${esc(o.text)}">`:''}<span class="t">${esc(o.text)}</span>${o.price?`<span class="meta" style="font-size:14px;color:var(--ink)">${money(+o.price)}</span>`:''}<button class="ic" data-addph="${esc(o.id)}" aria-label="${(o.photos||[]).length?'Ещё фото':'Добавить фото'}" title="Фото"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg></button><button class="ic" data-del="${esc(o.id)}" aria-label="Удалить">×</button></li>`;
   const listCard=o=>{const its=o.list||[],left=its.filter(i=>!i.done).length;
     return `<div class="shop"><div class="shead"><b>${esc(o.text)}</b><span class="sub">${its.length?`осталось ${left} из ${its.length}`:'пустой список'}</span><button class="ic" data-dellist="${esc(o.id)}" aria-label="Удалить список">×</button></div>
     <ul class="slist">${[...its.filter(i=>!i.done),...its.filter(i=>i.done)].map(i=>`<li class="${i.done?'done':''}"><label><input type="checkbox" class="ck" data-si="${esc(o.id)}|${esc(i.id)}" ${i.done?'checked':''}><span>${esc(i.t)}</span></label></li>`).join('')}</ul>
