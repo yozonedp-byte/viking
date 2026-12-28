@@ -61,9 +61,9 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .prev .it{display:flex;gap:8px;align-items:center;background:var(--card);color:var(--ink);border-radius:12px;padding:6px}
 .prev .it input{flex:1;border:0;min-height:38px}
 .chip{font-size:13px;font-weight:600;border-radius:99px;padding:4px 10px;min-height:32px;white-space:nowrap;border:0}
-.k-task{background:#cfe9f2;color:#06222e}.k-goal{background:#f6d2bf;color:#5a2410}.k-idea{background:#fff0b8;color:#4a3b00}.k-note{background:#e2e2f7;color:#24245a}.k-expense{background:#c9f0d8;color:#0c4024}
+.k-task{background:#cfe9f2;color:#06222e}.k-ygoal{background:#f6d2bf;color:#5a2410}.k-plan{background:#d3ecd9;color:#0d3b1f}.k-wish{background:#f9d9e6;color:#5c1532}.k-dream{background:#dcd6f7;color:#2a1d66}.k-want{background:#cfe9f2;color:#06222e}.k-goal{background:#f6d2bf;color:#5a2410}.k-idea{background:#fff0b8;color:#4a3b00}.k-note{background:#e2e2f7;color:#24245a}.k-expense{background:#c9f0d8;color:#0c4024}
 nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;z-index:5;padding-bottom:env(safe-area-inset-bottom)}
-nav button{flex:1;max-width:180px;border:0;border-radius:0;background:none;min-height:60px;font-size:13px;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+nav button{flex:1;max-width:150px;padding:0 2px;border:0;border-radius:0;background:none;min-height:60px;font-size:12px;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 nav button[aria-current=true]{color:var(--hot)}
 nav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2}
 .list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
@@ -79,8 +79,39 @@ nav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2}
 .add input{flex:1 1 180px}
 .empty{color:var(--mute);font-size:14px;padding:10px 2px}
 .act{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;align-items:end;height:70px;margin-top:6px}
-.act div{background:var(--hot);border-radius:4px 4px 0 0;min-height:3px}
-.act div.zero{background:var(--line)}
+.act button{display:flex;align-items:flex-end;height:100%;padding:0;border:0;border-radius:6px;background:none;min-height:0}
+.act button i{display:block;width:100%;background:var(--hot);border-radius:4px 4px 0 0;min-height:3px}
+.act button.zero i{background:var(--line)}
+.act button.sel{background:var(--soft);box-shadow:inset 0 0 0 2px var(--hot)}
+.mact{display:grid;gap:2px;align-items:end;height:90px;margin-top:8px}
+.mact button{display:flex;align-items:flex-end;height:100%;padding:0;border:0;border-radius:3px;background:none;min-height:0}
+.mact button i{display:block;width:100%;background:var(--hot);border-radius:2px 2px 0 0;min-height:2px}
+.mact button.zero i{background:var(--line)}.mact button.sel{background:var(--soft);box-shadow:inset 0 0 0 2px var(--hot)}
+.dday{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:10px}
+.plain{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:4px}
+.plain li{overflow-wrap:anywhere}.plain li.ok{color:#2c7a4b}.plain li.no{color:var(--mute)}
+.hotdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--hot);margin-right:6px;vertical-align:middle}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:12px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.tile .num{font-size:clamp(24px,6vw,32px);white-space:nowrap}
+.mnav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:18px}
+.mnav button{min-width:44px;font-size:22px;border:0;background:var(--soft)}
+.note.pinned{background:var(--soft);border-color:#16403c}
+.ic.pin svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}
+.ic.pin.on{color:#16403c}.ic.pin.on svg{fill:currentColor}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px}
+.dcard{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.dcard .ph{display:grid;grid-auto-flow:column;grid-auto-columns:100%;overflow-x:auto;scroll-snap-type:x mandatory;aspect-ratio:4/3;background:var(--soft);place-items:center}
+.dcard .ph img{width:100%;height:100%;object-fit:cover;scroll-snap-align:start;cursor:zoom-in}
+.dcard .ph img.missing{object-fit:contain}
+.dcard .dt{padding:12px;display:grid;gap:6px}
+.dcard .row button{min-height:38px;font-size:14px}
+.shop{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.shead{display:flex;align-items:center;gap:10px}.shead b{font:600 20px Oswald,Inter,sans-serif;flex:1}
+.slist{list-style:none;margin:6px 0 0;padding:0}
+.slist label{display:flex;gap:10px;align-items:center;min-height:40px;cursor:pointer}
+.slist li.done span{text-decoration:line-through;color:var(--mute)}
+#phv{align-items:center;padding:12px}#phv img{max-width:100%;max-height:100%;border-radius:12px}
 .actl{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-top:4px}
 .big{font-size:clamp(34px,9vw,48px)}
 .bars{display:grid;gap:8px;margin:10px 0}
@@ -135,15 +166,16 @@ h2 small{font:500 14px Inter,sans-serif;color:var(--mute)}
 <body>
 <div class="wrap">
   <div class="top">
-    <div><div class="brand"><img src="icon-192.png" alt="" width="52" height="52"><h1>Viking</h1></div><div class="sub" id="today"></div><div class="sub" id="syncSt"></div></div>
+    <div><div class="brand"><img src="icon-192.png" alt="" width="52" height="52"><h1>VIKING</h1></div><div class="sub" id="today"></div><div class="sub" id="syncSt"></div></div>
   </div>
 
   <div id="bk"></div>
   <main id="view"></main>
 
   <details class="backup" id="gs"><summary>Google Таблица: автосохранение</summary>
-    <p class="sub">Подключите свою Google Таблицу, и Viking будет сам сохранять туда все задачи, цели, идеи и траты, а при открытии подтягивать изменения с других устройств. Инструкция: <a href="https://github.com/yozonedp-byte/viking/blob/main/google-script.gs" target="_blank" rel="noopener">код и шаги настройки</a>.</p>
+    <p class="sub">Подключите свою Google Таблицу, и Viking будет сам сохранять туда все записи и фото, а при открытии подтягивать изменения с других устройств. Инструкция: <a href="https://github.com/yozonedp-byte/viking/blob/main/google-script.gs" target="_blank" rel="noopener">код и шаги настройки</a>.</p>
     <form class="add" id="syncForm"><input id="syncUrl" placeholder="Адрес веб-приложения https://script.google.com/…" autocomplete="off" style="flex:1 1 100%"><input id="syncKey" type="password" placeholder="Пароль из скрипта" autocomplete="off"><button class="hot">Подключить</button></form>
+    <p class="sub" id="phNote" hidden>Чтобы фото тоже сохранялись в Google, обновите код скрипта в таблице на новую версию по ссылке выше.</p>
     <div class="row" id="syncBtns" hidden><button id="syncNow">Синхронизировать сейчас</button><button id="syncOff">Отключить</button></div>
   </details>
   <details class="backup"><summary>Резервная копия данных</summary>
@@ -154,15 +186,18 @@ h2 small{font:500 14px Inter,sans-serif;color:var(--mute)}
 
 <nav aria-label="Разделы">
   <button data-tab="tasks"><svg viewBox="0 0 24 24"><path d="M4 6h2M4 12h2M4 18h2M9 6h11M9 12h11M9 18h11"/></svg>Задачи</button>
-  <button data-tab="month"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>Месяц</button>
+  <button data-tab="month"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>Цели</button>
   <button data-tab="ideas"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3 11.2V16h6v-1.8A6 6 0 0 0 12 3z"/></svg>Идеи</button>
+  <button data-tab="shop"><svg viewBox="0 0 24 24"><path d="M5 7h14l-1.5 12h-11z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>Покупки</button>
   <button data-tab="money"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg>Траты</button>
+  <button data-tab="stats"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Итоги</button>
 </nav>
 <div class="calwrap" id="cal" hidden><div class="calbox" role="dialog" aria-modal="true" aria-label="Выбор даты">
   <div class="calhead"><button data-cm="-1" aria-label="Предыдущий месяц">‹</button><b id="calT"></b><button data-cm="1" aria-label="Следующий месяц">›</button></div>
   <div class="calgrid" id="calG"></div>
   <div class="row"><button data-cq="0">Сегодня</button><button data-cq="1">Завтра</button><button data-cq="none">Без даты</button><button data-cclose>Закрыть</button></div>
 </div></div>
+<div class="calwrap" id="phv" hidden><img alt="Фото"></div>
 <div class="toast" id="toast"><span id="toastT"></span><button id="undo">Отменить</button></div>
 
 <script>
@@ -178,14 +213,15 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const money=n=>Math.round(n).toLocaleString('ru-RU')+' ₴';
 const FL='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 5 5.5 5 11a5 5 0 0 1-10 0c0-3 1.5-4.5 2.5-6 .3 2 1.2 3 2.5 3.5C11 7.5 11.5 5 12 2z"/></svg>';
 const CAL='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
-const KINDS={task:'Задача',goal:'Цель месяца',idea:'Идея',note:'Заметка',expense:'Трата'};
+const KINDS={task:'Задача',goal:'Цель месяца',ygoal:'Цель года',idea:'Идея',note:'Заметка',plan:'План',wish:'Желание',dream:'Мечта',want:'Хочу купить',shop:'Список',expense:'Трата'};
+const PIN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l-1 6 4 4H6l4-4zM12 13v8"/></svg>';
 const CATS=['Еда','Транспорт','Дом','Здоровье','Развлечения','Покупки','Связь','Другое'];
 const MONTHS=['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'];
 
 let pick=(()=>{try{return JSON.parse(localStorage.getItem('viking_due'))||{mode:'today'}}catch(e){return {mode:'today'}}})(), pickFire=false, draft='', cal=null, lastDay='';
 const savePick=()=>{try{localStorage.setItem('viking_due',JSON.stringify(pick))}catch(e){}};
 function curDue(){if(pick.mode==='tomorrow')return plus(1);if(pick.mode==='none')return null;if(pick.mode==='date')return pick.date&&pick.date>=today()?pick.date:today();return today()}
-let items={}, tab='tasks', noteFilter='all', q='', preview=[], last=null;
+let items={}, tab='tasks', noteFilter='all', q='', last=null, goalScope='month', selDay=null, statMonth=month();
 const LK='viking_items_v1';
 
 /* ---------- хранение (на устройстве) ---------- */
@@ -199,7 +235,7 @@ if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catc
 /* ---------- отрисовка ---------- */
 function rollOver(){
   const td=today();let n=0;
-  for(const o of Object.values(items))if(o.kind==='task'&&!o.done&&o.due&&o.due<td){o.due=td;o.rolled=true;o.upd=Date.now();n++}
+  for(const o of Object.values(items))if(o.kind==='task'&&!o.done&&o.due&&o.due<td){o.due=td;o.rolled=true;o.rolls=(o.rolls||0)+1;o.upd=Date.now();n++}
   if(n)saveLocal();
 }
 function render(){
@@ -208,7 +244,8 @@ function render(){
   $('#today').textContent=d.toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'});
   for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-current',b.dataset.tab===tab);
   const all=Object.values(items).filter(o=>o.kind&&o.kind!=='settings');
-  $('#view').innerHTML=({tasks:vTasks,month:vMonth,ideas:vIdeas,money:vMoney})[tab](all);
+  $('#view').innerHTML=({tasks:vTasks,month:vMonth,ideas:vIdeas,shop:vShop,money:vMoney,stats:vStats})[tab](all);
+  fillPhotos();
 }
 const longDate=d=>new Date(d+'T12:00').toLocaleDateString('ru-RU',{weekday:'short',day:'numeric',month:'long'});
 const dueLabel=d=>d===today()?'сегодня':d===plus(1)?'завтра':new Date(d+'T12:00').toLocaleDateString('ru-RU',{weekday:'short',day:'numeric',month:'short'});
@@ -244,33 +281,132 @@ function vTasks(all){
   ${nodate.length?`<h2>Без даты</h2>${ul(nodate,taskLi,'')}`:''}
   ${doneToday.length?`<h2>Сделано сегодня · ${doneToday.length}</h2>${ul(doneToday,taskLi,'')}`:''}
   <h2>Активность за 2 недели</h2>
-  <div class="sub">Сколько задач закрыто каждый день. Сегодня: ${cnt[13]}, всего за 14 дней: ${cnt.reduce((a,b)=>a+b,0)}.</div>
-  <div class="act">${cnt.map((c,i)=>`<div class="${c?'':'zero'}" style="height:${c?Math.max(8,c/mx*100):4}%" title="${esc(days[i])}: ${c}"></div>`).join('')}</div>
-  <div class="actl"><span>${esc(new Date(days[0]+'T12:00').toLocaleDateString('ru-RU',{day:'numeric',month:'short'}))}</span><span>сегодня</span></div>`;
+  <div class="sub">Сколько задач закрыто каждый день. Сегодня: ${cnt[13]}, всего за 14 дней: ${cnt.reduce((a,b)=>a+b,0)}. Нажмите на столбик, чтобы увидеть, что сделано в этот день.</div>
+  ${actChart(days,cnt,selDay)}
+  <div class="actl"><span>${esc(new Date(days[0]+'T12:00').toLocaleDateString('ru-RU',{day:'numeric',month:'short'}))}</span><span>сегодня</span></div>
+  ${selDay&&days.includes(selDay)?dayDetails(selDay):''}`;
 }
 function vMonth(all){
-  const m=month(), g=all.filter(o=>o.kind==='goal'&&(o.month||m)===m).sort(byTop);
+  const y=String(new Date().getFullYear()), m=month(), isY=goalScope==='year';
+  const k=isY?'ygoal':'goal', cur=o=>isY?(o.year||y)===y:(o.month||m)===m;
+  const g=all.filter(o=>o.kind===k&&cur(o)).sort(byTop);
   const done=g.filter(o=>o.done).length;
-  const old=all.filter(o=>o.kind==='goal'&&o.month&&o.month<m&&!o.done);
-  return `<h2>Главное на ${MONTHS[new Date().getMonth()]}</h2>
-  <div class="sub">${g.length?`Выполнено ${done} из ${g.length}`:'Три-пять целей на месяц, к которым стоит возвращаться каждый день.'}</div>
+  const old=all.filter(o=>o.kind===k&&!o.done&&(isY?(o.year&&o.year<y):(o.month&&o.month<m)));
+  const seg=`<div class="seg" style="margin-top:18px">${[['month','Месяц'],['year','Год']].map(([v,l])=>`<button data-gs="${v}" aria-pressed="${goalScope===v}">${l}</button>`).join('')}</div>`;
+  return `${seg}<h2>${isY?'Планы на '+y+' год':'Главное на '+MONTHS[new Date().getMonth()]}</h2>
+  <div class="sub">${g.length?`Выполнено ${done} из ${g.length}`:isY?'Большие цели на год: то, чем вы будете гордиться в декабре.':'Три-пять целей на месяц, к которым стоит возвращаться каждый день.'}</div>
   ${g.length?`<div class="prog"><i style="width:${done/g.length*100}%"></i></div>`:''}
-  <form class="add" data-form="goal"><input name="text" placeholder="Цель месяца, например: закрыть кредит" aria-label="Цель месяца" autocomplete="off"><button class="hot">Добавить</button></form>
+  <form class="add" data-form="${k}"><input name="text" placeholder="${isY?'Цель на год, например: купить машину':'Цель месяца, например: закрыть кредит'}" aria-label="Цель" autocomplete="off"><button class="hot">Добавить</button></form>
   ${ul(g,taskLi,'Целей пока нет.')}
-  ${old.length?`<h2>Не закрыто с прошлых месяцев</h2>${ul(old,o=>taskLi(o).replace('</li>',`<button data-move="${esc(o.id)}" style="min-height:36px;font-size:13px">В этот месяц</button></li>`),'')}`:''}`;
+  ${old.length?`<h2>Не закрыто с прошлого ${isY?'года':'месяца'}</h2>${ul(old,o=>taskLi(o).replace('</li>',`<button data-move="${esc(o.id)}" style="min-height:36px;font-size:13px">${isY?'В этот год':'В этот месяц'}</button></li>`),'')}`:''}`;
+}
+const DREAMY=['plan','wish','dream'];
+function noteCard(o){
+  const dreamy=DREAMY.includes(o.kind);
+  return `<div class="note ${o.pin?'pinned':''}"><span class="chip k-${o.kind}">${KINDS[o.kind]}</span><span class="t">${esc(o.text)}</span>
+   <span class="meta sub">${esc(new Date(o.created).toLocaleDateString('ru-RU',{day:'numeric',month:'short'}))}</span>
+   ${dreamy?`<button class="ic" data-fulfil="${esc(o.id)}" aria-label="${o.kind==='plan'?'Выполнено':'Сбылось'}" title="${o.kind==='plan'?'Выполнено':'Сбылось'}">✓</button>`:''}
+   <button class="ic pin ${o.pin?'on':''}" data-pin="${esc(o.id)}" aria-label="${o.pin?'Открепить':'Закрепить'}">${PIN}</button>
+   <button class="ic" data-del="${esc(o.id)}" aria-label="Удалить">×</button></div>`;
+}
+function doneCard(o){
+  const ph=(o.photos||[]);
+  return `<div class="dcard"><div class="ph">${ph.length?ph.map(p=>`<img data-ph="${esc(p)}" alt="Фото" data-view="${esc(p)}">`).join(''):`<span class="sub">Без фото</span>`}</div>
+   <div class="dt"><span class="chip k-${o.kind}">${KINDS[o.kind]}</span> <b>${esc(o.text)}</b><div class="sub">${o.kind==='plan'?'Выполнено':'Сбылось'} ${esc(o.doneAt?new Date(o.doneAt+'T12:00').toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'}):'')}</div>
+   <div class="row"><button data-addph="${esc(o.id)}">Добавить фото</button><button data-unfulfil="${esc(o.id)}">Вернуть в список</button></div></div></div>`;
 }
 function vIdeas(all){
-  let n=all.filter(o=>(o.kind==='idea'||o.kind==='note')&&(noteFilter==='all'||o.kind===noteFilter));
-  if(q)n=n.filter(o=>o.text.toLowerCase().includes(q.toLowerCase()));
-  n.sort((a,b)=>b.created-a.created);
+  const pool=all.filter(o=>['idea','note',...DREAMY].includes(o.kind));
   const f=(k,l)=>`<button data-nf="${k}" aria-pressed="${noteFilter===k}">${l}</button>`;
-  return `<h2>Идеи и заметки</h2>
+  const head=`<h2>Идеи, планы, мечты</h2>
   <form class="add" data-form="note"><input name="text" placeholder="Запишите мысль" aria-label="Текст" autocomplete="off">
-   <select name="kind" aria-label="Тип"><option value="idea">Идея</option><option value="note">Заметка</option></select><button class="hot">Сохранить</button></form>
-  <div class="row" style="margin-bottom:10px"><div class="seg">${f('all','Все')}${f('idea','Идеи')}${f('note','Заметки')}</div>
-   <input id="q" type="search" placeholder="Поиск" aria-label="Поиск" value="${esc(q)}" style="flex:1 1 140px"></div>
-  <div class="notes">${n.length?n.map(o=>`<div class="note"><span class="chip k-${o.kind}">${KINDS[o.kind]}</span><span class="t">${esc(o.text)}</span>
-   <span class="meta sub">${esc(new Date(o.created).toLocaleDateString('ru-RU',{day:'numeric',month:'short'}))}</span><button class="ic" data-del="${esc(o.id)}" aria-label="Удалить">×</button></div>`).join(''):'<div class="empty">Здесь будут ваши идеи и заметки.</div>'}</div>`;
+   <select name="kind" aria-label="Тип">${['idea','note','plan','wish','dream'].map(k=>`<option value="${k}" ${noteFilter===k?'selected':''}>${KINDS[k]}</option>`).join('')}</select><button class="hot">Сохранить</button></form>
+  <div class="seg" style="margin-bottom:10px">${f('all','Все')}${f('idea','Идеи')}${f('note','Заметки')}${f('plan','Планы')}${f('wish','Желания')}${f('dream','Мечты')}${f('done','Сбылось')}</div>
+  <input id="q" type="search" placeholder="Поиск" aria-label="Поиск" value="${esc(q)}" style="width:100%;margin-bottom:12px">`;
+  const match=o=>!q||o.text.toLowerCase().includes(q.toLowerCase());
+  if(noteFilter==='done'){
+    const d=pool.filter(o=>DREAMY.includes(o.kind)&&o.done&&match(o)).sort((a,b)=>(b.doneAt||'').localeCompare(a.doneAt||''));
+    return head+(d.length?`<div class="dgrid">${d.map(doneCard).join('')}</div>`:'<div class="empty">Здесь будут сбывшиеся желания, мечты и выполненные планы, с фото. Отмечайте их галочкой ✓.</div>');
+  }
+  const n=pool.filter(o=>!o.done&&(noteFilter==='all'||o.kind===noteFilter)&&match(o)).sort((a,b)=>b.created-a.created);
+  const pinned=n.filter(o=>o.pin), rest=n.filter(o=>!o.pin);
+  return head+(pinned.length?`<h2 style="margin-top:4px">Закреплено <small>${pool.filter(o=>o.pin&&!o.done).length} из 3</small></h2><div class="notes">${pinned.map(noteCard).join('')}</div><h2>Все записи</h2>`:'')+
+   `<div class="notes">${rest.length?rest.map(noteCard).join(''):'<div class="empty">Пока пусто.</div>'}</div>`;
+}
+function vShop(all){
+  const wants=all.filter(o=>o.kind==='want'&&!o.done).sort((a,b)=>(b.top?1:0)-(a.top?1:0)||b.created-a.created);
+  const bought=all.filter(o=>o.kind==='want'&&o.done).sort((a,b)=>(b.doneAt||'').localeCompare(a.doneAt||''));
+  const lists=all.filter(o=>o.kind==='shop').sort((a,b)=>b.created-a.created);
+  const sum=wants.reduce((a,o)=>a+(+o.price||0),0);
+  const wantLi=o=>`<li class="${o.done?'done':''}"><input type="checkbox" class="ck" data-done="${esc(o.id)}" ${o.done?'checked':''} aria-label="Куплено">
+    <span class="t">${esc(o.text)}</span>${o.price?`<span class="meta" style="font-size:14px;color:var(--ink)">${money(+o.price)}</span>`:''}<button class="ic" data-del="${esc(o.id)}" aria-label="Удалить">×</button></li>`;
+  const listCard=o=>{const its=o.list||[],left=its.filter(i=>!i.done).length;
+    return `<div class="shop"><div class="shead"><b>${esc(o.text)}</b><span class="sub">${its.length?`осталось ${left} из ${its.length}`:'пустой список'}</span><button class="ic" data-dellist="${esc(o.id)}" aria-label="Удалить список">×</button></div>
+    <ul class="slist">${[...its.filter(i=>!i.done),...its.filter(i=>i.done)].map(i=>`<li class="${i.done?'done':''}"><label><input type="checkbox" class="ck" data-si="${esc(o.id)}|${esc(i.id)}" ${i.done?'checked':''}><span>${esc(i.t)}</span></label></li>`).join('')}</ul>
+    <form class="add" data-form="shopitem" data-list="${esc(o.id)}" style="margin:8px 0 0"><input name="text" placeholder="Что купить (можно через запятую)" aria-label="Добавить в список" autocomplete="off"><button>+</button></form>
+    ${its.length&&!left?`<button class="hot" data-dellist="${esc(o.id)}" style="margin-top:8px;width:100%">Всё куплено: удалить список</button>`:''}</div>`};
+  return `<h2>Списки в магазин</h2>
+  <form class="add" data-form="shop"><input name="text" placeholder="Новый список, например: АТБ" aria-label="Название списка" autocomplete="off"><button class="hot">Создать</button></form>
+  ${lists.length?`<div class="notes">${lists.map(listCard).join('')}</div>`:'<div class="empty">Создайте список перед походом в магазин, отмечайте купленное, а потом удалите весь список.</div>'}
+  <h2>Хочу купить себе ${sum?`<small>на ${money(sum)}</small>`:''}</h2>
+  <form class="add" data-form="want"><input name="text" placeholder="Что хочется купить" aria-label="Что хочется купить" autocomplete="off"><input name="price" inputmode="decimal" placeholder="Цена, ₴" aria-label="Цена" style="flex:0 1 120px"><button class="hot">Добавить</button></form>
+  ${ul(wants,wantLi,'Список желанных покупок пуст.')}
+  ${bought.length?`<details class="backup" style="margin-top:14px"><summary>Куплено · ${bought.length}</summary>${ul(bought.slice(0,50),wantLi,'')}</details>`:''}`;
+}
+function dayDetails(d){
+  const all=Object.values(items).filter(o=>o.kind);
+  const tasks=all.filter(o=>o.kind==='task'&&o.done&&o.doneAt===d);
+  const goals=all.filter(o=>(o.kind==='goal'||o.kind==='ygoal')&&o.done&&o.doneAt===d);
+  const dreams=all.filter(o=>DREAMY.includes(o.kind)&&o.done&&o.doneAt===d);
+  const wants=all.filter(o=>o.kind==='want'&&o.done&&o.doneAt===d);
+  const exp=all.filter(o=>o.kind==='expense'&&o.date===d), es=exp.reduce((a,o)=>a+(+o.amount||0),0);
+  const added=all.filter(o=>o.kind==='task'&&ymd(new Date(o.created))===d).length;
+  const li=(arr,l)=>arr.length?`<div class="sub" style="margin-top:8px">${l}</div><ul class="plain">${arr.map(o=>`<li>${o.top?'<span class="hotdot"></span>':''}${esc(o.text)}</li>`).join('')}</ul>`:'';
+  const body=li(tasks,'Сделанные задачи · '+tasks.length)+li(goals,'Закрытые цели')+li(dreams,'Сбылось')+li(wants,'Куплено')+
+    (exp.length?`<div class="sub" style="margin-top:8px">Траты: ${money(es)} (${exp.length})</div>`:'')+(added?`<div class="sub" style="margin-top:8px">Добавлено новых задач: ${added}</div>`:'');
+  return `<div class="dday"><b>${esc(cap(longDate(d)))}</b>${body||'<div class="sub">В этот день ничего не отмечено.</div>'}</div>`;
+}
+function actChart(days,cnt,selected){
+  const mx=Math.max(1,...cnt);
+  return `<div class="act">${cnt.map((c,i)=>`<button class="${c?'':'zero'} ${days[i]===selected?'sel':''}" data-day="${days[i]}" aria-label="${esc(longDate(days[i]))}: ${c}"><i style="height:${c?Math.max(8,c/mx*100):4}%"></i></button>`).join('')}</div>`;
+}
+function vStats(all){
+  const m=statMonth, [Y,M]=m.split('-').map(Number), nd=new Date(Y,M,0).getDate();
+  const pm=ymd(new Date(Y,M-2,1)).slice(0,7), isCur=m===month();
+  const t=all.filter(o=>o.kind==='task');
+  const done=t.filter(o=>o.done&&(o.doneAt||'').startsWith(m));
+  const notDone=t.filter(o=>!o.done&&ymd(new Date(o.created)).startsWith(m));
+  const pct=done.length+notDone.length?Math.round(done.length/(done.length+notDone.length)*100):0;
+  const hotDone=done.filter(o=>o.top).length, hotOpen=notDone.filter(o=>o.top);
+  const days=[...Array(nd)].map((_,i)=>m+'-'+pad(i+1));
+  const cnt=days.map(d=>done.filter(o=>o.doneAt===d).length);
+  const best=Math.max(0,...cnt), bestDay=best?days[cnt.indexOf(best)]:null, active=cnt.filter(Boolean).length;
+  const wd=[0,0,0,0,0,0,0];done.forEach(o=>{wd[(new Date(o.doneAt+'T12:00').getDay()+6)%7]++});const wmx=Math.max(1,...wd);
+  const goals=all.filter(o=>o.kind==='goal'&&o.month===m), gd=goals.filter(o=>o.done).length;
+  const yg=all.filter(o=>o.kind==='ygoal'&&(o.year||'')===String(Y)), ygd=yg.filter(o=>o.done).length;
+  const exp=all.filter(o=>o.kind==='expense'&&(o.date||'').startsWith(m)), es=exp.reduce((a,o)=>a+(+o.amount||0),0);
+  const pes=all.filter(o=>o.kind==='expense'&&(o.date||'').startsWith(pm)).reduce((a,o)=>a+(+o.amount||0),0);
+  const by={};exp.forEach(o=>{by[o.cat||'Другое']=(by[o.cat||'Другое']||0)+(+o.amount||0)});const cats=Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,5),cmx=cats.length?cats[0][1]:1;
+  const dreams=all.filter(o=>DREAMY.includes(o.kind)&&o.done&&(o.doneAt||'').startsWith(m));
+  const tails=t.filter(o=>!o.done&&(o.rolls||0)>=3).sort((a,b)=>(b.rolls||0)-(a.rolls||0)).slice(0,5);
+  const tile=(n,l)=>`<div class="tile"><div class="num">${n}</div><div class="sub">${l}</div></div>`;
+  const WDN=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
+  return `<div class="mnav"><button data-sm="-1" aria-label="Прошлый месяц">‹</button><h2 style="margin:0">Итоги: ${MONTHS[M-1]} ${Y}</h2><button data-sm="1" aria-label="Следующий месяц" ${isCur?'disabled':''}>›</button></div>
+  <div class="tiles">${tile(done.length,'задач сделано')}${tile(notDone.length,'не сделано')}${tile(pct+'%','выполнено')}${tile(money(es),'потрачено')}</div>
+  <h2>Каждый день месяца</h2><div class="sub">Сколько задач закрыто. Нажмите на день, чтобы увидеть, что сделано.${bestDay?` Лучший день: ${esc(longDate(bestDay))}, ${best}.`:''} Активных дней: ${active}.</div>
+  <div class="mact" style="grid-template-columns:repeat(${nd},minmax(0,1fr))">${actChart(days,cnt,selDay).replace(/^<div class="act">|<\/div>$/g,'')}</div>
+  ${selDay&&selDay.startsWith(m)?dayDetails(selDay):''}
+  <h2>По дням недели</h2><div class="bars">${wd.map((c,i)=>`<div class="b"><span>${WDN[i]}</span><span class="tr"><i style="width:${c/wmx*100}%"></i></span><span class="v">${c}</span></div>`).join('')}</div>
+  <h2>Цели месяца <small>${goals.length?`${gd} из ${goals.length}`:''}</small></h2>
+  ${goals.length?`<ul class="plain">${goals.map(o=>`<li class="${o.done?'ok':'no'}">${o.done?'✓':'✗'} ${esc(o.text)}</li>`).join('')}</ul>`:'<div class="empty">На этот месяц цели не ставились.</div>'}
+  ${yg.length?`<h2>Цели ${Y} года <small>${ygd} из ${yg.length}</small></h2><div class="prog"><i style="width:${ygd/yg.length*100}%"></i></div>`:''}
+  <h2>Горящие задачи</h2><div class="sub">Сделано с огоньком: ${hotDone}. Осталось горящих: ${hotOpen.length}.</div>
+  ${hotOpen.length?`<ul class="plain">${hotOpen.slice(0,8).map(o=>`<li><span class="hotdot"></span>${esc(o.text)}</li>`).join('')}</ul>`:''}
+  ${notDone.length?`<h2>Не сделано</h2><ul class="plain">${notDone.slice(0,15).map(o=>`<li class="no">✗ ${esc(o.text)}${o.rolls?` <span class="sub">переносилась ${o.rolls} р.</span>`:''}</li>`).join('')}</ul>${notDone.length>15?`<div class="sub">и ещё ${notDone.length-15}</div>`:''}`:''}
+  ${tails.length?`<h2>Хвосты</h2><div class="sub">Задачи, которые переносятся чаще всего. Может, их стоит разбить на шаги или удалить.</div><ul class="plain">${tails.map(o=>`<li>${esc(o.text)} <span class="sub">${o.rolls} р.</span></li>`).join('')}</ul>`:''}
+  <h2>Деньги</h2><div class="sub">${money(es)}${pes?`, в прошлом месяце ${money(pes)} (${es>=pes?'+':''}${Math.round((es-pes)/pes*100)}%)`:''}</div>
+  ${cats.length?`<div class="bars">${cats.map(([c,v])=>`<div class="b"><span>${esc(c)}</span><span class="tr"><i style="width:${v/cmx*100}%"></i></span><span class="v">${money(v)}</span></div>`).join('')}</div>`:''}
+  ${dreams.length?`<h2>Сбылось в этом месяце</h2><ul class="plain">${dreams.map(o=>`<li class="ok">✓ ${esc(o.text)}</li>`).join('')}</ul>`:''}`;
 }
 function vMoney(all){
   const m=month(), e=all.filter(o=>o.kind==='expense'&&(o.date||'').startsWith(m)).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||b.created-a.created);
@@ -287,7 +423,7 @@ function vMoney(all){
   ${cats.length?`<div class="bars">${cats.map(([c,v])=>`<div class="b"><span>${esc(c)}</span><span class="tr"><i style="width:${v/mx*100}%"></i></span><span class="v">${money(v)}</span></div>`).join('')}</div>`:''}
   <h2>Последние</h2>
   ${ul(e.slice(0,40),o=>`<li><span class="t">${esc(o.text||o.cat)}<br><span class="meta">${esc(o.cat||'')} · ${esc(new Date((o.date||today())+'T12:00').toLocaleDateString('ru-RU',{day:'numeric',month:'short'}))}</span></span><b class="meta" style="color:var(--ink);font-size:15px">${money(+o.amount||0)}</b><button class="ic" data-del="${esc(o.id)}" aria-label="Удалить">×</button></li>`,'В этом месяце трат пока нет.')}
-  <div class="info"><b>Банки.</b> Пока траты вводятся вручную или голосом. Следующим шагом можно подтягивать выписку Monobank автоматически через его личный токен (берётся на <a href="https://api.monobank.ua/" target="_blank" rel="noopener">api.monobank.ua</a>).</div>`;
+  <div class="info"><b>Банки.</b> Пока траты вводятся вручную. Следующим шагом можно подтягивать выписку Monobank автоматически через его личный токен (берётся на <a href="https://api.monobank.ua/" target="_blank" rel="noopener">api.monobank.ua</a>).</div>`;
 }
 /* ---------- разбор надиктованного (правила, без интернета) ---------- */
 const MARK='(?:надо|нужно|не забыть|не забудь|потом|затем|дальше|ещё|еще|также|а также|и ещё|и еще|идея|заметка|запомнить|цель|потратил|потратила|заплатил|заплатила|отдал|отдала)';
@@ -359,6 +495,52 @@ function addItems(list){
   saveLocal();render();
 }
 
+/* ---------- фото (хранятся в IndexedDB на устройстве) ---------- */
+const phCache=new Map();
+let phDb=null;
+function phOpen(){
+  if(phDb)return phDb;
+  phDb=new Promise((res,rej)=>{try{const r=indexedDB.open('viking',1);r.onupgradeneeded=()=>r.result.createObjectStore('photos');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});
+  return phDb;
+}
+async function phGet(id){
+  if(phCache.has(id))return phCache.get(id);
+  try{const db=await phOpen();const v=await new Promise((res,rej)=>{const r=db.transaction('photos').objectStore('photos').get(id);r.onsuccess=()=>res(r.result||null);r.onerror=()=>rej(r.error)});if(v)phCache.set(id,v);return v}catch(e){return null}
+}
+async function phPut(id,data){
+  phCache.set(id,data);
+  const db=await phOpen();
+  await new Promise((res,rej)=>{const tx=db.transaction('photos','readwrite');tx.objectStore('photos').put(data,id);tx.oncomplete=res;tx.onerror=()=>rej(tx.error)});
+}
+async function phAll(){
+  try{const db=await phOpen();return await new Promise((res,rej)=>{const out={};const r=db.transaction('photos').objectStore('photos').openCursor();r.onsuccess=()=>{const c=r.result;if(c){out[c.key]=c.value;c.continue()}else res(out)};r.onerror=()=>rej(r.error)})}catch(e){return {}}
+}
+// уменьшаем фото до 1280px, JPEG — чтобы влезало и быстро синхронизировалось
+function phShrink(file){
+  return new Promise((res,rej)=>{
+    const url=URL.createObjectURL(file),img=new Image();
+    img.onload=()=>{const k=Math.min(1,1280/Math.max(img.naturalWidth,img.naturalHeight));const c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);
+      c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);res(c.toDataURL('image/jpeg',0.8))};
+    img.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('Не удалось открыть фото'))};img.src=url;
+  });
+}
+async function fillPhotos(){
+  for(const im of document.querySelectorAll('img[data-ph]')){
+    if(im.src)continue;const d=await phGet(im.dataset.ph);
+    if(d)im.src=d;else{im.alt='Фото ещё не загружено';im.classList.add('missing')}
+  }
+}
+let phTarget=null;
+const phInput=document.createElement('input');phInput.type='file';phInput.accept='image/*';phInput.hidden=true;document.body.appendChild(phInput);
+function askPhoto(id){phTarget=id;phInput.value='';phInput.click()}
+phInput.addEventListener('change',async()=>{
+  const f=phInput.files[0],id=phTarget;if(!f||!id||!items[id])return;
+  try{flash('Сохраняю фото…');const data=await phShrink(f);const pid='ph_'+uid();await phPut(pid,data);
+    const o={...items[id]};o.photos=[...(o.photos||[]),pid];put(o);flash('Фото добавлено')}
+  catch(e){flash('Не получилось сохранить фото: '+((e&&e.message)||'ошибка'),6000)}
+});
+function viewPhoto(id){const d=phCache.get(id);if(!d)return;$('#phv img').src=d;$('#phv').hidden=false}
+
 /* ---------- резервная копия ---------- */
 function bkGet(){try{return localStorage.getItem('viking_backup')||''}catch(e){return ''}}
 function bkMark(){try{localStorage.setItem('viking_backup',today())}catch(e){}renderBk()}
@@ -369,7 +551,8 @@ function renderBk(){
   $('#bk').innerHTML=show?`<div class="bk"><span>Сохраните копию записей за сегодня: в «Файлы», в Телеграм или кому-нибудь. Если что-то случится с телефоном, всё можно будет загрузить обратно.</span><button class="hot" data-bk>Сохранить копию</button><button class="lat" data-bklater>Позже</button></div>`:'';
 }
 async function doBackup(){
-  const json=JSON.stringify(items,null,1), name='viking-'+today()+'.json';
+  const ph=await phAll(), data={...items};if(Object.keys(ph).length)data.__photos=ph;
+  const json=JSON.stringify(data), name='viking-'+today()+'.json';
   let f=null;try{f=new File([json],name,{type:'application/json'})}catch(e){}
   if(f&&navigator.canShare&&navigator.canShare({files:[f]})){
     try{await navigator.share({files:[f],title:'Viking — копия '+today()});bkMark();flash('Копия сохранена');return}
@@ -383,6 +566,7 @@ $('#imp').addEventListener('change',async e=>{
   const f=e.target.files[0];if(!f)return;
   try{const data=JSON.parse(await f.text());if(typeof data!=='object'||!data)throw 0;let n=0;
     for(const [k,v] of Object.entries(data))if(v&&typeof v==='object'&&v.kind&&!items[k]){items[k]=v;n++}
+    if(data.__photos&&typeof data.__photos==='object')for(const [k,v] of Object.entries(data.__photos))if(typeof v==='string'&&v.startsWith('data:image/'))await phPut(k,v);
     saveLocal();render();flash('Загружено записей: '+n)}catch(err){flash('Это не файл копии Viking')}
   e.target.value='';
 });
@@ -390,6 +574,9 @@ $('#imp').addEventListener('change',async e=>{
 /* ---------- Google Таблица ---------- */
 let sync=(()=>{try{return JSON.parse(localStorage.getItem('viking_sync'))||null}catch(e){return null}})(), syncT=null, syncing=false, syncAgain=false;
 const saveSync=()=>{try{sync?localStorage.setItem('viking_sync',JSON.stringify(sync)):localStorage.removeItem('viking_sync')}catch(e){}};
+let phUp=(()=>{try{return new Set(JSON.parse(localStorage.getItem('viking_ph_up')||'[]'))}catch(e){return new Set()}})(), scriptV=0;
+const savePhUp=()=>{try{localStorage.setItem('viking_ph_up',JSON.stringify([...phUp]))}catch(e){}};
+const refPhotos=()=>[...new Set(Object.values(items).filter(o=>o&&o.kind&&Array.isArray(o.photos)).flatMap(o=>o.photos))];
 const hm=t=>new Date(t).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
 function syncUi(msg){
   $('#syncSt').textContent=sync?(msg||('Google Таблица: '+(sync.last?'сохранено в '+hm(sync.last):'подключена'))):'';
@@ -400,12 +587,24 @@ async function doSync(manual){
   if(!sync)return;if(syncing){syncAgain=true;return}
   syncing=true;syncUi('Google Таблица: сохраняю…');
   try{
-    const r=await fetch(sync.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({secret:sync.key,items})});
+    const body={secret:sync.key,items};
+    if(scriptV>=2){const up={};let n=0;for(const id of refPhotos()){if(n>=3)break;if(phUp.has(id))continue;const d=await phGet(id);if(d){up[id]=d;n++}}if(n)body.photos=up}
+    const r=await fetch(sync.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});
     const j=await r.json();
     if(!j||!j.ok)throw new Error(j&&j.error==='bad_secret'?'неверный пароль (или он не вписан в скрипт)':'таблица ответила ошибкой');
     let ch=false;
     for(const [id,v] of Object.entries(j.items||{})){const l=items[id];if(v&&typeof v==='object'&&(!l||(v.upd||0)>(l.upd||0))){items[id]=v;ch=true}}
     if(ch){try{localStorage.setItem(LK,JSON.stringify(items))}catch(e){}render()}
+    scriptV=+j.v||1;
+    if(scriptV>=2){
+      const onSrv=new Set(j.ph||[]);onSrv.forEach(id=>phUp.add(id));savePhUp();
+      const need=[];for(const id of refPhotos())if(onSrv.has(id)&&!(await phGet(id)))need.push(id);
+      if(need.length){const r2=await fetch(sync.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({secret:sync.key,get:need.slice(0,5)})});
+        const j2=await r2.json();for(const [id,d] of Object.entries((j2&&j2.photos)||{}))if(typeof d==='string'&&d.startsWith('data:image/'))await phPut(id,d);
+        render();if(need.length>5)syncAgain=true}
+      if(refPhotos().some(id=>!phUp.has(id)))syncAgain=true;
+    }
+    $('#phNote').hidden=!(scriptV<2&&refPhotos().length);
     sync.last=Date.now();saveSync();syncUi();
     if(manual)flash('Сохранено в Google Таблицу');
   }catch(e){syncUi('Google Таблица: нет связи'+(e&&e.message&&!/fetch/i.test(e.message)?', '+e.message:''));if(manual)flash('Не получилось: '+((e&&e.message)||'нет связи'),6000)}
@@ -435,12 +634,13 @@ function drawCal(){
   const now=new Date();$('#cal [data-cm="-1"]').disabled=y<now.getFullYear()||(y===now.getFullYear()&&m<=now.getMonth());
 }
 $('#cal').addEventListener('click',e=>{if(e.target.id==='cal')closeCal()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&cal)closeCal()});
+$('#phv').addEventListener('click',()=>{$('#phv').hidden=true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(cal)closeCal();$('#phv').hidden=true}});
 setInterval(()=>{if(today()!==lastDay)render()},30000);
 
 /* ---------- события ---------- */
 document.addEventListener('click',e=>{
-  const t=e.target.closest('button,input[type=checkbox]');if(!t)return;
+  const t=e.target.closest('button,input[type=checkbox],img[data-view]');if(!t)return;
   const ds=t.dataset;
   if(ds.bk!==undefined){doBackup();return}
   if(ds.bklater!==undefined){bkLater=true;renderBk();return}
@@ -455,8 +655,20 @@ document.addEventListener('click',e=>{
   else if(ds.cclose!==undefined)closeCal();
   else if(ds.top){const o={...items[ds.top]};o.top=!o.top;put(o)}
   else if(ds.del)del(ds.del);
-  else if(ds.move){const o={...items[ds.move]};o.month=month();put(o)}
+  else if(ds.move){const o={...items[ds.move]};if(o.kind==='ygoal')o.year=String(new Date().getFullYear());else o.month=month();put(o)}
   else if(ds.nf){noteFilter=ds.nf;render()}
+  else if(ds.gs){goalScope=ds.gs;render()}
+  else if(ds.pin){const o={...items[ds.pin]};
+    if(!o.pin&&Object.values(items).filter(x=>x.pin&&!x.done&&['idea','note',...DREAMY].includes(x.kind)).length>=3){flash('Закрепить можно не больше 3. Сначала открепите одну запись.',5000);return}
+    o.pin=!o.pin;put(o)}
+  else if(ds.fulfil){const o={...items[ds.fulfil]};o.done=true;o.doneAt=today();o.pin=false;put(o);flash(o.kind==='plan'?'Выполнено! Запись в разделе «Сбылось», там можно добавить фото.':'Сбылось! Запись в разделе «Сбылось», там можно добавить фото.',6000)}
+  else if(ds.unfulfil){const o={...items[ds.unfulfil]};o.done=false;o.doneAt=null;put(o)}
+  else if(ds.addph)askPhoto(ds.addph);
+  else if(ds.view)viewPhoto(ds.view);
+  else if(ds.dellist)del(ds.dellist);
+  else if(ds.si){const [lid,iid]=ds.si.split('|');const o={...items[lid]};o.list=(o.list||[]).map(x=>x.id===iid?{...x,done:t.checked}:x);put(o)}
+  else if(ds.day){selDay=selDay===ds.day?null:ds.day;render()}
+  else if(ds.sm){const [y,m]=statMonth.split('-').map(Number);const n=ymd(new Date(y,m-1+(+ds.sm),1)).slice(0,7);if(n<=month()){statMonth=n;selDay=null;render()}}
   else if(t.id==='undo'&&last){put(last);last=null;$('#toast').style.display='none'}
 });
 document.addEventListener('input',e=>{
@@ -467,8 +679,12 @@ document.addEventListener('submit',e=>{
   e.preventDefault();const f=e.target, kind=f.dataset.form;
   if(!kind)return;
   const fd=Object.fromEntries(new FormData(f)), o={id:uid(),created:Date.now(),done:false};
+  if(kind==='shopitem'){const lid=f.dataset.list,L=items[lid];const ts=String(fd.text||'').split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean);if(!L||!ts.length)return;
+    const nl={...L,list:[...(L.list||[]),...ts.map(x=>({id:uid(),t:cap(x),done:false}))]};put(nl);const inp=$('#view form[data-list="'+lid+'"] input');if(inp)inp.focus();return}
+  if(kind==='want'){const tx=String(fd.text||'').trim();if(!tx)return;const pr=parseFloat(String(fd.price||'').replace(',','.').replace(/\s/g,''));Object.assign(o,{kind,text:tx,price:pr>0?pr:null});put(o);const inp=$('#view form[data-form=want] input');if(inp)inp.focus();return}
+  if(kind==='shop'){const tx=String(fd.text||'').trim();if(!tx)return;Object.assign(o,{kind,text:cap(tx),list:[]});put(o);const inp=$('#view form[data-list="'+o.id+'"] input');if(inp)inp.focus();return}
   if(kind==='expense'){const a=parseFloat(String(fd.amount).replace(',','.').replace(/\s/g,''));if(!(a>0)){flash('Укажите сумму');return}Object.assign(o,{kind,amount:a,cat:fd.cat,text:fd.text.trim(),date:today()})}
-  else{const tx=(fd.text||'').trim();if(!tx)return;o.text=tx;o.kind=kind==='note'?fd.kind:kind;if(kind==='task'){o.due=curDue();o.top=pickFire}if(kind==='goal')o.month=month()}
+  else{const tx=(fd.text||'').trim();if(!tx)return;o.text=tx;o.kind=kind==='note'?fd.kind:kind;if(kind==='task'){o.due=curDue();o.top=pickFire}if(kind==='goal')o.month=month();if(kind==='ygoal')o.year=String(new Date().getFullYear())}
   if(kind==='task'){const parts=splitVerbs(o.text.replace(/[,;]\s*/g,' , ')).join(' | ').split(/\s*(?:\||,)\s*/).map(x=>x.trim()).filter(x=>x.length>1);
     if(parts.length>1){draft='';pickFire=false;addItems(parts.map(x=>({kind:'task',text:cap(x),due:o.due,top:o.top})));flash('Добавлено задач: '+parts.length);const inp=$('#view form[data-form=task] input');if(inp)inp.focus();return}}
   if(kind==='task'){draft='';pickFire=false}
@@ -479,7 +695,7 @@ let tt;function flash(msg,undo,ms){if(typeof undo==='number'){ms=undo;undo=false
 
 /* ---------- старт ---------- */
 loadLocal();
-const h=location.hash.slice(1);if(['tasks','month','ideas','money'].includes(h))tab=h;
+const h=location.hash.slice(1);if(['tasks','month','ideas','shop','money','stats'].includes(h))tab=h;
 render();
 // быстрое добавление из команды iPhone: .../viking/?add=текст
 {const qs=new URLSearchParams(location.search), add=(qs.get('add')||'').trim();

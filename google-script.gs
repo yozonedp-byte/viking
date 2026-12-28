@@ -1,4 +1,4 @@
-// Viking ↔ Google Таблица. Вставьте этот код в «Расширения → Apps Script» вашей таблицы.
+// Viking ↔ Google Таблица, версия 2 (с фото). Вставьте этот код в «Расширения → Apps Script» вашей таблицы.
 // 1) Придумайте пароль и впишите его ниже вместо ПРИДУМАЙТЕ_ПАРОЛЬ.
 // 2) «Начать развертывание» → «Новое развертывание» → тип «Веб-приложение»,
 //    «Запуск от имени: меня», «Доступ: все» → «Начать развертывание» → разрешите доступ.
@@ -24,7 +24,27 @@ function doPost(e) {
       if (a && typeof a === 'object' && (!b || (a.upd || 0) > (b.upd || 0))) { stored[id] = a; changed = true; }
     }
     if (changed) { file.setContent(JSON.stringify(stored)); writeSheets(stored); }
-    return out({ ok: true, items: stored });
+    const props = PropertiesService.getScriptProperties();
+    if (req.photos && typeof req.photos === 'object') {
+      const folder = photoFolder();
+      for (const pid in req.photos) {
+        const d = String(req.photos[pid] || ''), m = d.match(/^data:(image\/[a-z]+);base64,(.+)$/);
+        if (!/^ph_[a-z0-9]+$/.test(pid) || !m || props.getProperty(pid)) continue;
+        const f = folder.createFile(Utilities.newBlob(Utilities.base64Decode(m[2]), m[1], pid + '.jpg'));
+        props.setProperty(pid, f.getId());
+      }
+    }
+    if (Array.isArray(req.get)) {
+      const photos = {};
+      req.get.slice(0, 5).forEach(pid => {
+        const fid = props.getProperty(String(pid));
+        if (!fid) return;
+        try { const b = DriveApp.getFileById(fid).getBlob(); photos[pid] = 'data:' + b.getContentType() + ';base64,' + Utilities.base64Encode(b.getBytes()); } catch (err) {}
+      });
+      return out({ ok: true, v: 2, photos: photos });
+    }
+    const ph = Object.keys(props.getProperties()).filter(k => k.indexOf('ph_') === 0);
+    return out({ ok: true, v: 2, items: stored, ph: ph });
   } finally { lock.releaseLock(); }
 }
 
@@ -34,6 +54,15 @@ function dataFile() {
   if (id) { try { return DriveApp.getFileById(id); } catch (err) {} }
   const f = DriveApp.createFile('viking-data.json', '{}', 'application/json');
   p.setProperty('FILE', f.getId());
+  return f;
+}
+
+function photoFolder() {
+  const p = PropertiesService.getScriptProperties();
+  const id = p.getProperty('FOLDER');
+  if (id) { try { return DriveApp.getFolderById(id); } catch (err) {} }
+  const f = DriveApp.createFolder('Viking фото');
+  p.setProperty('FOLDER', f.getId());
   return f;
 }
 
@@ -48,9 +77,16 @@ function writeSheets(all) {
       .map(o => [safe(o.text), o.due || '', o.top ? '🔥' : '', o.done ? 'да' : '', o.doneAt || '']));
   table(ss, 'Цели месяца', ['Цель', 'Месяц', 'Горит', 'Сделано'],
     by('goal').map(o => [safe(o.text), o.month || '', o.top ? '🔥' : '', o.done ? 'да' : '']));
-  table(ss, 'Идеи и заметки', ['Тип', 'Текст', 'Создано'],
-    list.filter(o => o.kind === 'idea' || o.kind === 'note').sort((a, b) => b.created - a.created)
-      .map(o => [o.kind === 'idea' ? 'Идея' : 'Заметка', safe(o.text), new Date(o.created)]));
+  table(ss, 'Цели года', ['Цель', 'Год', 'Горит', 'Сделано'],
+    by('ygoal').map(o => [safe(o.text), o.year || '', o.top ? '🔥' : '', o.done ? 'да' : '']));
+  const KN = { idea: 'Идея', note: 'Заметка', plan: 'План', wish: 'Желание', dream: 'Мечта' };
+  table(ss, 'Идеи и мечты', ['Тип', 'Текст', 'Создано', 'Закреплено', 'Сбылось', 'Фото'],
+    list.filter(o => KN[o.kind]).sort((a, b) => b.created - a.created)
+      .map(o => [KN[o.kind], safe(o.text), new Date(o.created), o.pin ? 'да' : '', o.done ? (o.doneAt || 'да') : '', (o.photos || []).length || '']));
+  table(ss, 'Хочу купить', ['Что', 'Цена, ₴', 'Куплено'],
+    by('want').map(o => [safe(o.text), +o.price || '', o.done ? (o.doneAt || 'да') : '']));
+  table(ss, 'Списки в магазин', ['Список', 'Что купить', 'Куплено'],
+    by('shop').flatMap(o => (o.list || []).map(i => [safe(o.text), safe(i.t), i.done ? 'да' : ''])));
   table(ss, 'Траты', ['Дата', 'Сумма, ₴', 'Категория', 'На что'],
     by('expense').sort((a, b) => String(b.date).localeCompare(String(a.date)))
       .map(o => [o.date || '', +o.amount || 0, o.cat || '', safe(o.text)]));
