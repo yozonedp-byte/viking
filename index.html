@@ -726,8 +726,8 @@ async function doSync(manual){
     const body={secret:sync.key,items};
     if(scriptV>=2){const up={};let n=0;for(const id of refPhotos()){if(n>=3)break;if(phUp.has(id))continue;const d=await phGet(id);if(d){up[id]=d;n++}}if(n)body.photos=up}
     const r=await fetch(sync.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});
-    const j=await r.json();
-    if(!j||!j.ok)throw new Error(j&&j.error==='bad_secret'?'неверный пароль (или он не вписан в скрипт)':'таблица ответила ошибкой');
+    let j;try{j=await r.json()}catch(e){throw new Error('скрипт ответил не данными. Проверьте, что в развертывании «Доступ: все»')}
+    if(!j||!j.ok)throw new Error(j&&j.error==='bad_secret'?'неверный пароль (или он не вписан в скрипт)':j&&j.error==='busy'?'скрипт занят, попробуйте через минуту':'ошибка в скрипте: '+((j&&j.error)||'без текста'));
     let ch=false;
     for(const [id,v] of Object.entries(j.items||{})){const l=items[id];if(v&&typeof v==='object'&&(!l||(v.upd||0)>(l.upd||0))){items[id]=v;ch=true}}
     if(ch){try{localStorage.setItem(LK,JSON.stringify(items))}catch(e){}safeRender()}
@@ -742,8 +742,8 @@ async function doSync(manual){
     }
     $('#phNote').hidden=!(scriptV<2&&refPhotos().length);
     sync.last=Date.now();saveSync();syncUi();
-    if(manual)flash('Сохранено в Google Таблицу');
-  }catch(e){syncUi('Google Таблица: нет связи'+(e&&e.message&&!/fetch/i.test(e.message)?', '+e.message:''));if(manual)flash('Не получилось: '+((e&&e.message)||'нет связи'),6000)}
+    if(manual)flash(j.sheetErr?'Данные сохранены, но листы таблицы не обновились: '+j.sheetErr:'Сохранено в Google Таблицу',j.sheetErr?8000:undefined);
+  }catch(e){syncUi('Google Таблица: нет связи'+(e&&e.message&&!/fetch/i.test(e.message)?', '+e.message:''));if(manual){const m=(e&&e.message)||'';flash('Не получилось: '+(/load failed|failed to fetch|networkerror/i.test(m)?'скрипт не ответил. Обычно это ошибка внутри скрипта или «Доступ» не «Все». Обновите скрипт до версии 3 по инструкции':m||'нет связи'),9000)}}
   finally{syncing=false;if(syncAgain){syncAgain=false;schedSync()}}
 }
 $('#syncForm').addEventListener('submit',e=>{e.preventDefault();e.stopPropagation();
