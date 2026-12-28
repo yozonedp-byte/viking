@@ -191,6 +191,13 @@ body{min-height:100vh;min-height:100dvh}
 .ybars.two i{width:calc(50% - 1px)}.ybars.two span{width:100%}
 .ybars .bi,.legend .li{background:#2c7a4b}.ybars .be,.legend .le{background:var(--hot)}
 .legend{display:flex;gap:14px;font-size:13px;color:var(--mute);margin-top:8px}.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
+@media (min-width:1000px){
+body{padding-bottom:24px;padding-left:104px}
+.wrap{max-width:900px}
+nav{top:0;right:auto;width:104px;flex-direction:column;justify-content:flex-start;padding:24px 0 0;border-top:0;border-right:1px solid var(--line)}
+nav button{flex:0 0 auto;max-width:none;min-height:76px;font-size:13px}
+.toast{bottom:24px}
+}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -706,6 +713,10 @@ function syncUi(msg){
   $('#syncSt').textContent=sync?(msg||('Google Таблица: '+(sync.last?'сохранено в '+hm(sync.last):'подключена'))):'';
   $('#syncBtns').hidden=!sync;$('#syncForm').hidden=!!sync;
 }
+let renderLater=false;
+function typing(){const a=document.activeElement;return a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.id!=='draft'&&!!a.value}
+function safeRender(){if(typing())renderLater=true;else render()}
+document.addEventListener('focusout',()=>setTimeout(()=>{if(renderLater&&!typing()){renderLater=false;render()}},300));
 function schedSync(){if(!sync)return;clearTimeout(syncT);syncT=setTimeout(()=>doSync(false),2500)}
 async function doSync(manual){
   if(!sync)return;if(syncing){syncAgain=true;return}
@@ -718,14 +729,14 @@ async function doSync(manual){
     if(!j||!j.ok)throw new Error(j&&j.error==='bad_secret'?'неверный пароль (или он не вписан в скрипт)':'таблица ответила ошибкой');
     let ch=false;
     for(const [id,v] of Object.entries(j.items||{})){const l=items[id];if(v&&typeof v==='object'&&(!l||(v.upd||0)>(l.upd||0))){items[id]=v;ch=true}}
-    if(ch){try{localStorage.setItem(LK,JSON.stringify(items))}catch(e){}render()}
+    if(ch){try{localStorage.setItem(LK,JSON.stringify(items))}catch(e){}safeRender()}
     scriptV=+j.v||1;
     if(scriptV>=2){
       const onSrv=new Set(j.ph||[]);onSrv.forEach(id=>phUp.add(id));savePhUp();
       const need=[];for(const id of refPhotos())if(onSrv.has(id)&&!(await phGet(id)))need.push(id);
       if(need.length){const r2=await fetch(sync.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({secret:sync.key,get:need.slice(0,5)})});
         const j2=await r2.json();for(const [id,d] of Object.entries((j2&&j2.photos)||{}))if(typeof d==='string'&&d.startsWith('data:image/'))await phPut(id,d);
-        render();if(need.length>5)syncAgain=true}
+        safeRender();if(need.length>5)syncAgain=true}
       if(refPhotos().some(id=>!phUp.has(id)))syncAgain=true;
     }
     $('#phNote').hidden=!(scriptV<2&&refPhotos().length);
@@ -849,7 +860,10 @@ render();
    const list=parseText(add);
    if(list.length){addItems(list);flash('Добавлено: '+list.map(p=>p.text).slice(0,4).join(' · '),7000)}
  }}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();doSync(false)}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){safeRender();doSync(false)}});
+// пока приложение открыто — подтягиваем изменения с другого устройства
+addEventListener('focus',()=>doSync(false));
+setInterval(()=>{if(!document.hidden)doSync(false)},30000);
 syncUi();doSync(false);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
