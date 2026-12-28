@@ -123,6 +123,7 @@ nav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2}
 .note .t{flex:1;white-space:pre-wrap;overflow-wrap:anywhere}
 .notes{display:grid;gap:8px}
 .seg{display:flex;gap:6px;flex-wrap:wrap}
+.nseg{flex-wrap:nowrap;margin-bottom:6px}.nseg button{flex:1 1 0;min-width:0;padding:0 4px;font-size:14px}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .info{background:var(--soft);border:1px dashed var(--line);border-radius:14px;padding:12px;font-size:14px;margin-top:16px}
 .info a{color:inherit}
@@ -279,7 +280,9 @@ function rollOver(){
   for(const o of Object.values(items))if(o.kind==='task'&&!o.done&&o.due&&o.due<td){o.due=td;o.rolled=true;o.rolls=(o.rolls||0)+1;o.upd=Date.now();n++}
   if(n)saveLocal();
 }
-function render(){
+// «Желания» убраны: все желания (и пришедшие с других устройств) становятся мечтами
+function noWish(){let ch=false;for(const o of Object.values(items))if(o&&o.kind==='wish'){o.kind='dream';o.upd=Date.now();ch=true}if(ch)saveLocal()}
+function render(){noWish();
   rollOver();lastDay=today();if(typeof renderBk==='function')renderBk();
   const d=new Date();
   $('#today').textContent=d.toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'});
@@ -456,8 +459,9 @@ function vIdeas(all){
   const f=(k,l)=>`<button data-nf="${k}" aria-pressed="${noteFilter===k}">${l}</button>`;
   const head=`<h2>Идеи, планы, мечты</h2>
   <form class="add" data-form="note"><input name="text" placeholder="Запишите мысль" aria-label="Текст" autocomplete="off">
-   <select name="kind" aria-label="Тип">${['idea','note','plan','wish','dream'].map(k=>`<option value="${k}" ${noteFilter===k?'selected':''}>${KINDS[k]}</option>`).join('')}</select><button type="button" class="ic" data-notephoto aria-label="Прикрепить фото" title="Фото"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg><b id="npN">${pendPh.length||''}</b></button><button class="hot">Сохранить</button></form>
-  <div class="seg" style="margin-bottom:10px">${f('all','Все')}${f('idea','Идеи')}${f('note','Заметки')}${f('plan','Планы')}${f('wish','Желания')}${f('dream','Мечты')}${f('done','Сбылось')}</div>
+   <select name="kind" aria-label="Тип">${['idea','note','plan','dream'].map(k=>`<option value="${k}" ${noteFilter===k?'selected':''}>${KINDS[k]}</option>`).join('')}</select><button type="button" class="ic" data-notephoto aria-label="Прикрепить фото" title="Фото"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg><b id="npN">${pendPh.length||''}</b></button><button class="hot">Сохранить</button></form>
+  <div class="seg nseg">${f('all','Все')}${f('idea','Идеи')}${f('note','Заметки')}${f('plan','Планы')}${f('dream','Мечты')}</div>
+  <div class="seg nseg" style="margin-bottom:10px">${f('done','Сбылось')}</div>
   <input id="q" type="search" placeholder="Поиск" aria-label="Поиск" value="${esc(q)}" style="width:100%;margin-bottom:12px">`;
   const match=o=>!q||o.text.toLowerCase().includes(q.toLowerCase());
   if(noteFilter==='done'){
